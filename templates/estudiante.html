@@ -1,0 +1,473 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon, material_dot, status_chip %}
+
+{% block title %}Uduxi - Estudiante{% endblock %}
+
+{% block body_class %}bg-[#F6F5F0] text-[#1E2B22] flex justify-center min-h-screen{% endblock %}
+
+{% block content %}
+<div class="bg-[#F6F5F0] w-full max-w-md min-h-screen flex flex-col justify-between sm:border-x sm:border-[#DFE7DE]">
+    <div class="p-4 sm:p-5 overflow-y-auto pb-24">
+        <!-- Encabezado principal (visible en Inicio, Reciclar y Recompensas) -->
+        <header id="header-general" class="flex justify-between items-center mb-5 gap-3">
+            <div class="min-w-0">
+                <h1 class="text-xl font-semibold tracking-[-0.02em] text-[#1E2B22] truncate">
+                    Hola, {{ user['nombre'].split()[0] }}
+                </h1>
+                <p class="text-xs text-[#4E5E53] truncate">{{ user['carrera'] }}</p>
+            </div>
+            <a href="/logout" class="udx-btn udx-btn-ghost udx-btn-sm min-h-[44px] px-2.5 text-[#4E5E53] hover:text-[#1E2B22] shrink-0" aria-label="Cerrar sesión">
+                {{ icon('log-out', 'w-4 h-4') }}
+                <span>Salir</span>
+            </a>
+        </header>
+
+        {% if msg %}
+        <div class="udx-alert udx-alert-success mb-4" role="status">
+            <span class="text-[#3F6B4A] shrink-0 mt-0.5">{{ icon('check', 'w-4 h-4') }}</span>
+            <span>{{ msg }}</span>
+        </div>
+        {% endif %}
+
+        {% for n in notificaciones_activas %}
+        <div class="udx-alert udx-alert-info mb-3" role="note">
+            <span class="text-[#3F6B4A] shrink-0 mt-0.5">{{ icon('bell', 'w-4 h-4') }}</span>
+            <p class="text-xs leading-relaxed">
+                <span class="font-semibold text-[#1E2B22]">{{ n['titulo'] }}:</span>
+                <span class="text-[#4E5E53]">{{ n['mensaje'] }}</span>
+            </p>
+        </div>
+        {% endfor %}
+
+        <!-- TAB 1: INICIO -->
+        <section id="tab-inicio" class="space-y-6">
+            <div class="bg-[#3F6B4A] text-[#F6F5F0] p-5 rounded-[12px]">
+                <p class="text-xs font-medium text-[#F6F5F0]/80">Balance disponible</p>
+                <p class="text-3xl font-semibold tracking-[-0.02em] tabular-nums mt-1">
+                    {{ user['puntos'] }} <span class="text-sm font-normal text-[#F6F5F0]/80">puntos</span>
+                </p>
+                <div class="mt-4 pt-3.5 border-t border-[#F6F5F0]/20 flex items-center justify-between gap-3 text-xs text-[#F6F5F0]/90 tabular-nums">
+                    <span class="inline-flex items-center gap-1.5">
+                        {{ icon('recycle', 'w-4 h-4 text-[#F6F5F0]') }}
+                        <span>{{ "%.2f"|format(user['kg_totales']) }} kg reciclados</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        {{ icon('leaf', 'w-4 h-4 text-[#F6F5F0]') }}
+                        <span>{{ co2 }} kg CO₂ evitados</span>
+                    </span>
+                </div>
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-2.5">
+                    <h2 class="text-sm font-semibold text-[#1E2B22]">Actividad reciente</h2>
+                    <span class="text-xs text-[#4E5E53] tabular-nums">{{ historial|length }} movimientos</span>
+                </div>
+
+                {% if historial %}
+                <div class="udx-card divide-y divide-[#DFE7DE] overflow-hidden">
+                    {% for h in historial %}
+                    <div class="px-4 py-3 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-sm font-medium text-[#1E2B22] truncate">{{ h['detalle'] }}</p>
+                            <p class="text-xs text-[#4E5E53] mt-0.5 flex items-center gap-1.5 flex-wrap">
+                                {% if h['material'] and h['material'] != 'Canje' %}
+                                    {{ material_dot(h['material']) }}
+                                {% endif %}
+                                <span class="font-medium text-[#1E2B22] tabular-nums">#UDX-{{ "%04d"|format(h['id']) }}</span>
+                                <span aria-hidden="true">·</span>
+                                <span class="truncate">{{ h['punto_acopio'] }}</span>
+                                {% if h['cantidad_kg'] and h['cantidad_kg'] > 0 %}
+                                    <span aria-hidden="true">·</span>
+                                    <span class="tabular-nums">{{ h['cantidad_kg'] }} kg</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="text-right shrink-0 space-y-1">
+                            <p class="text-sm font-semibold tabular-nums {{ 'text-[#3F6B4A]' if h['puntos_ganados'] > 0 else 'text-[#8C3B3B]' }}">
+                                {{ '+' if h['puntos_ganados'] > 0 else '' }}{{ h['puntos_ganados'] }} pts
+                            </p>
+                            <div>{{ status_chip(h['estado']) }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="udx-card p-6 text-center space-y-3">
+                    <p class="text-sm font-medium text-[#1E2B22]">Sin movimientos registrados</p>
+                    <p class="text-xs text-[#4E5E53]">Registra tu primer depósito en un punto de acopio para acumular puntos.</p>
+                    <button type="button" onclick="mostrarTab('tab-reciclar')" class="udx-btn udx-btn-primary udx-btn-sm min-h-[44px]">
+                        Registrar depósito
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- TAB 2: RECICLAR -->
+        <section id="tab-reciclar" class="hidden space-y-5">
+            <h2 class="text-xl font-semibold tracking-[-0.02em] text-[#1E2B22]">Registrar depósito</h2>
+
+            <!-- Modalidad 1: Depósito por piezas con Folio + PIN -->
+            <form method="POST" autocomplete="off" class="udx-card p-4 sm:p-5 space-y-4">
+                <input type="hidden" name="modo" value="piezas">
+                <div class="flex justify-between items-center gap-2">
+                    <span class="text-sm font-semibold text-[#1E2B22]">1. Depósito por piezas</span>
+                    <span class="udx-chip bg-[#DFE7DE] text-[#1E2B22]">Folio y PIN en sitio</span>
+                </div>
+
+                <div>
+                    <label for="punto_acopio_piezas" class="block text-xs font-medium text-[#4E5E53] mb-1.5">Punto de acopio</label>
+                    <select id="punto_acopio_piezas" name="punto_acopio" class="udx-input w-full">
+                        {% for p in puntos_qr %}
+                        <option value="{{ p['nombre'] }}">{{ p['nombre'] }} ({{ p['codigo_qr'] }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label for="item_key" class="block text-xs font-medium text-[#4E5E53] mb-1.5">Material a depositar</label>
+                    <select name="item_key" id="item_key" onchange="actualizarCalculo()" class="udx-input w-full">
+                        {% for k, v in catalogo.items() %}
+                        <option value="{{ k }}">{{ v['nombre'] }} ({{ v['pts'] }} pts/pz)</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label for="cantidad" class="block text-xs font-medium text-[#4E5E53] mb-1.5">Cantidad de piezas (máx. {{ limite_pz }} por sesión)</label>
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="cambiarCant(-1)" aria-label="Disminuir cantidad" class="udx-btn udx-btn-secondary w-11 h-11 p-0">
+                            {{ icon('minus', 'w-4 h-4') }}
+                        </button>
+                        <input type="number" name="cantidad" id="cantidad" value="1" min="1" max="{{ limite_pz }}" readonly class="udx-input w-20 text-center font-semibold tabular-nums">
+                        <button type="button" onclick="cambiarCant(1)" aria-label="Aumentar cantidad" class="udx-btn udx-btn-secondary w-11 h-11 p-0">
+                            {{ icon('plus', 'w-4 h-4') }}
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="pin_piezas" class="block text-xs font-medium text-[#4E5E53] mb-1.5">
+                        PIN de validación <span class="font-normal">(opcional)</span>
+                    </label>
+                    <input type="text" id="pin_piezas" name="pin_validacion" autocomplete="off" maxlength="6" placeholder="Ej. 1024 (solicítalo al encargado)" class="udx-input w-full tabular-nums">
+                    <p class="text-xs text-[#4E5E53] mt-1.5">Si aún no estás en el punto de acopio, déjalo vacío para generar el folio como Pendiente.</p>
+                </div>
+
+                <div id="preview_calc" class="bg-[#F6F5F0] border border-[#DFE7DE] px-3 py-2.5 rounded-[10px] text-center text-xs font-medium text-[#3F6B4A] tabular-nums">
+                    Equivale a 0.025 kg · Ganarás +2 pts
+                </div>
+
+                <button type="submit" class="udx-btn udx-btn-primary w-full font-semibold">
+                    Registrar depósito y generar folio
+                </button>
+            </form>
+
+            <!-- Modalidad 2: Entrega a granel en báscula -->
+            <form method="POST" autocomplete="off" class="udx-card p-4 sm:p-5 space-y-4">
+                <input type="hidden" name="modo" value="granel">
+                <div>
+                    <span class="text-sm font-semibold text-[#1E2B22] block">2. Entrega a granel (báscula)</span>
+                    <p class="text-xs text-[#4E5E53] mt-1">Para bolsas o cajas pesadas directamente en báscula con el encargado.</p>
+                </div>
+
+                <div>
+                    <label for="punto_acopio_granel" class="block text-xs font-medium text-[#4E5E53] mb-1.5">Punto de acopio</label>
+                    <select id="punto_acopio_granel" name="punto_acopio" class="udx-input w-full">
+                        {% for p in puntos_qr %}
+                        <option value="{{ p['nombre'] }}">{{ p['nombre'] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="material_granel" class="block text-xs font-medium text-[#4E5E53] mb-1.5">Material</label>
+                        <select id="material_granel" name="material_granel" class="udx-input w-full">
+                            <option value="Papel">Papel</option>
+                            <option value="Cartón">Cartón</option>
+                            <option value="Vidrio">Vidrio</option>
+                            <option value="Plástico">Plástico (PET)</option>
+                            <option value="Aluminio">Aluminio</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="kg_granel" class="block text-xs font-medium text-[#4E5E53] mb-1.5">Peso (kg)</label>
+                        <input id="kg_granel" type="number" step="0.1" min="0.5" name="kg_granel" placeholder="Ej. 3.5" required class="udx-input w-full tabular-nums">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="pin_granel" class="block text-xs font-medium text-[#4E5E53] mb-1.5">PIN del encargado (opcional)</label>
+                    <input id="pin_granel" type="text" name="pin_validacion" autocomplete="off" maxlength="6" placeholder="Ej. 1024" class="udx-input w-full tabular-nums">
+                </div>
+
+                <button type="submit" class="udx-btn udx-btn-secondary w-full font-semibold">
+                    Registrar entrega en báscula
+                </button>
+            </form>
+        </section>
+
+        <!-- TAB 3: RECOMPENSAS -->
+        <section id="tab-recompensas" class="hidden space-y-4">
+            <div>
+                <h2 class="text-xl font-semibold tracking-[-0.02em] text-[#1E2B22]">Catálogo de canjes</h2>
+                <p class="text-xs text-[#4E5E53] mt-1 tabular-nums">
+                    Disponibles: <strong class="text-[#3F6B4A] font-semibold">{{ user['puntos'] }} puntos</strong> (mínimo {{ min_canje }} pts)
+                </p>
+            </div>
+
+            {% if recompensas %}
+            <div class="space-y-3">
+                {% for r in recompensas %}
+                <div class="udx-card p-4 flex justify-between items-center gap-3">
+                    <div class="min-w-0">
+                        <h3 class="font-semibold text-sm text-[#1E2B22]">{{ r['titulo'] }}</h3>
+                        <p class="text-xs text-[#4E5E53] mt-0.5">{{ r['descripcion'] }}</p>
+                        <p class="text-xs font-semibold text-[#3F6B4A] mt-1.5 tabular-nums">{{ r['costo_pts'] }} puntos · {{ r['ubicacion'] }}</p>
+                    </div>
+                    <form method="POST" action="/app/canjear/{{ r['id'] }}" class="shrink-0">
+                        {% if user['puntos'] < r['costo_pts'] or r['costo_pts'] < min_canje %}
+                        <button type="submit" class="udx-btn udx-btn-primary px-4 text-xs font-semibold" disabled>Canjear</button>
+                        {% else %}
+                        <button type="submit" class="udx-btn udx-btn-primary px-4 text-xs font-semibold">Canjear</button>
+                        {% endif %}
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="udx-card p-6 text-center">
+                <p class="text-sm font-medium text-[#1E2B22]">No hay recompensas activas</p>
+                <p class="text-xs text-[#4E5E53] mt-1">Vuelve pronto para consultar nuevos canjes institucionales.</p>
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- TAB 4: MI PERFIL -->
+        <section id="tab-perfil" class="hidden space-y-4">
+            <div class="flex items-center justify-between pb-1">
+                <button type="button" onclick="mostrarTab('tab-inicio')" aria-label="Volver a inicio" class="udx-btn udx-btn-ghost w-11 h-11 p-0 -ml-2 text-[#1E2B22]">
+                    {{ icon('chevron-left', 'w-5 h-5') }}
+                </button>
+                <h2 class="text-base font-semibold text-[#1E2B22]">Mi perfil</h2>
+                <button type="button" onclick="toggleDetallePerfil('panel-config-perfil')" aria-label="Abrir configuración de perfil" class="udx-btn udx-btn-ghost w-11 h-11 p-0 -mr-2 text-[#1E2B22]">
+                    {{ icon('settings', 'w-5 h-5') }}
+                </button>
+            </div>
+
+            {% set pts_actuales = user['puntos'] if user['puntos'] > 0 else 0 %}
+            {% set meta_nivel = 200 %}
+            {% set pct_nivel = ((pts_actuales / meta_nivel) * 100) if pts_actuales < meta_nivel else 100 %}
+
+            <div class="udx-card p-4 flex items-center gap-4">
+                {% if user['foto_url'] %}
+                    <img src="{{ user['foto_url'] }}" alt="Foto de perfil" class="w-14 h-14 rounded-full object-cover shrink-0 border border-[#DFE7DE]">
+                {% else %}
+                    <div class="w-14 h-14 rounded-full bg-[#DFE7DE] flex items-center justify-center shrink-0 text-[#3F6B4A]">
+                        {{ icon('user', 'w-6 h-6') }}
+                    </div>
+                {% endif %}
+                <div class="flex-1 min-w-0">
+                    <h3 class="text-base font-semibold text-[#1E2B22] truncate">{{ user['nombre'] }}</h3>
+                    <p class="text-xs text-[#4E5E53] truncate">{{ user['carrera'] or 'Ingeniería en Sistemas' }}</p>
+                    {% if user['numero_control'] %}
+                    <p class="text-xs text-[#4E5E53] truncate mt-0.5 tabular-nums">No. control: <span class="font-medium text-[#1E2B22]">{{ user['numero_control'] }}</span></p>
+                    {% endif %}
+                    <div class="flex items-center gap-1.5 text-xs font-medium text-[#1E2B22] mt-2">
+                        <span class="text-[#3F6B4A]">{{ icon('award', 'w-3.5 h-3.5') }}</span>
+                        <span>Nivel: {{ user['nivel'] or 'Reciclador' }}</span>
+                    </div>
+                    <div class="w-full bg-[#DFE7DE] h-1.5 rounded-full mt-2 overflow-hidden">
+                        <div id="barra-nivel" data-pct="{{ pct_nivel }}" class="bg-[#3F6B4A] h-1.5 rounded-full" style="width: 0%;"></div>
+                    </div>
+                    <p class="text-xs text-[#4E5E53] mt-1.5 tabular-nums">
+                        <span class="font-medium text-[#1E2B22]">{{ pts_actuales }} / {{ meta_nivel }} puntos</span> para subir de nivel
+                    </p>
+                </div>
+            </div>
+
+            <div class="udx-card divide-y divide-[#DFE7DE] text-sm overflow-hidden">
+                <button type="button" onclick="mostrarTab('tab-inicio')" class="w-full min-h-[48px] px-4 py-3 flex items-center justify-between hover:bg-[#F6F5F0] text-left">
+                    <span class="flex items-center gap-3 text-[#1E2B22]">
+                        <span class="text-[#3F6B4A]">{{ icon('clock', 'w-[18px] h-[18px]') }}</span>
+                        <span>Historial de actividad</span>
+                    </span>
+                    <span class="text-[#4E5E53]">{{ icon('chevron-right', 'w-4 h-4') }}</span>
+                </button>
+
+                <button type="button" onclick="mostrarTab('tab-recompensas')" class="w-full min-h-[48px] px-4 py-3 flex items-center justify-between hover:bg-[#F6F5F0] text-left">
+                    <span class="flex items-center gap-3 text-[#1E2B22]">
+                        <span class="text-[#3F6B4A]">{{ icon('gift', 'w-[18px] h-[18px]') }}</span>
+                        <span>Mis recompensas</span>
+                    </span>
+                    <span class="text-[#4E5E53]">{{ icon('chevron-right', 'w-4 h-4') }}</span>
+                </button>
+
+                <button type="button" onclick="toggleDetallePerfil('panel-config-perfil')" class="w-full min-h-[48px] px-4 py-3 flex items-center justify-between hover:bg-[#F6F5F0] text-left">
+                    <span class="flex items-center gap-3 text-[#1E2B22]">
+                        <span class="text-[#3F6B4A]">{{ icon('settings', 'w-[18px] h-[18px]') }}</span>
+                        <span>Configuración</span>
+                    </span>
+                    <span class="text-[#4E5E53]">{{ icon('chevron-right', 'w-4 h-4') }}</span>
+                </button>
+
+                <button type="button" onclick="toggleDetallePerfil('panel-ayuda-perfil')" class="w-full min-h-[48px] px-4 py-3 flex items-center justify-between hover:bg-[#F6F5F0] text-left">
+                    <span class="flex items-center gap-3 text-[#1E2B22]">
+                        <span class="text-[#3F6B4A]">{{ icon('help-circle', 'w-[18px] h-[18px]') }}</span>
+                        <span>Ayuda</span>
+                    </span>
+                    <span class="text-[#4E5E53]">{{ icon('chevron-right', 'w-4 h-4') }}</span>
+                </button>
+            </div>
+
+            <!-- Panel de Configuración del Perfil -->
+            <div id="panel-config-perfil" class="hidden udx-card p-4 text-xs space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="font-semibold text-[#1E2B22] text-sm">Configuración de perfil</p>
+                    <span class="text-xs text-[#4E5E53] tabular-nums">{{ "%.2f"|format(user['kg_totales']) }} kg · {{ co2 }} kg CO₂</span>
+                </div>
+
+                <form method="POST" action="/app/perfil/editar" enctype="multipart/form-data" class="space-y-3">
+                    <div>
+                        <label for="foto_archivo" class="block text-xs font-medium text-[#4E5E53] mb-1">Foto de perfil (PNG, JPG, WEBP · máx. 2 MB)</label>
+                        <input id="foto_archivo" type="file" name="foto_archivo" accept="image/png,image/jpeg,image/webp" class="udx-input w-full text-xs py-2">
+                    </div>
+
+                    <div>
+                        <label for="perfil_nombre" class="block text-xs font-medium text-[#4E5E53] mb-1">Nombre completo</label>
+                        <input id="perfil_nombre" type="text" name="nombre" value="{{ user['nombre'] }}" required class="udx-input w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label for="perfil_control" class="block text-xs font-medium text-[#4E5E53] mb-1">Número de control</label>
+                            <input id="perfil_control" type="text" name="numero_control" value="{{ user['numero_control'] or '' }}" placeholder="Ej. 22120643" class="udx-input w-full tabular-nums">
+                        </div>
+                        <div>
+                            <label for="perfil_carrera" class="block text-xs font-medium text-[#4E5E53] mb-1">Carrera</label>
+                            <input id="perfil_carrera" type="text" name="carrera" value="{{ user['carrera'] or 'Ingeniería en Sistemas' }}" required class="udx-input w-full">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="perfil_correo" class="block text-xs font-medium text-[#4E5E53] mb-1">Correo electrónico</label>
+                        <input id="perfil_correo" type="email" name="correo" value="{{ user['correo'] }}" required class="udx-input w-full">
+                    </div>
+
+                    <button type="submit" class="udx-btn udx-btn-primary w-full font-semibold">
+                        Guardar cambios de perfil
+                    </button>
+                </form>
+            </div>
+
+            <div id="panel-ayuda-perfil" class="hidden udx-card p-4 text-xs space-y-2 text-[#4E5E53]">
+                <p class="font-semibold text-sm text-[#1E2B22]">Centro de ayuda Uduxi</p>
+                <p>Al registrar tu depósito en <strong class="text-[#1E2B22]">Reciclar</strong> se genera un folio (ej. <code class="text-[#1E2B22]">#UDX-0001</code>).</p>
+                <p>Solicita el <strong class="text-[#1E2B22]">PIN del punto de acopio</strong> al encargado para acreditar tus puntos al instante.</p>
+            </div>
+
+            <a href="/logout" class="udx-btn udx-btn-secondary w-full text-[#8C3B3B] font-medium">
+                {{ icon('log-out', 'w-4 h-4') }}
+                <span>Cerrar sesión</span>
+            </a>
+        </section>
+    </div>
+
+    <!-- Barra de navegación inferior -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 w-full max-w-md bg-white border-t border-[#DFE7DE] grid grid-cols-4 z-20">
+        <button type="button" id="nav-tab-inicio" onclick="mostrarTab('tab-inicio')" class="min-h-[56px] flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-[#3F6B4A]">
+            {{ icon('home', 'w-[18px] h-[18px]') }}
+            <span>Inicio</span>
+        </button>
+        <button type="button" id="nav-tab-reciclar" onclick="mostrarTab('tab-reciclar')" class="min-h-[56px] flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-[#4E5E53]">
+            {{ icon('plus-circle', 'w-[18px] h-[18px]') }}
+            <span>Reciclar</span>
+        </button>
+        <button type="button" id="nav-tab-recompensas" onclick="mostrarTab('tab-recompensas')" class="min-h-[56px] flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-[#4E5E53]">
+            {{ icon('gift', 'w-[18px] h-[18px]') }}
+            <span>Recompensas</span>
+        </button>
+        <button type="button" id="nav-tab-perfil" onclick="mostrarTab('tab-perfil')" class="min-h-[56px] flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-[#4E5E53]">
+            {{ icon('user', 'w-[18px] h-[18px]') }}
+            <span>Perfil</span>
+        </button>
+    </nav>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script id="data-catalogo" type="application/json">{{ catalogo | tojson }}</script>
+<script id="data-limite" type="application/json">{{ limite_pz | tojson }}</script>
+<script>
+    const catalogo = JSON.parse(document.getElementById('data-catalogo').textContent);
+    const limiteMax = JSON.parse(document.getElementById('data-limite').textContent);
+
+    function actualizarCalculo() {
+        const selectEl = document.getElementById('item_key');
+        if (!selectEl) return;
+        const item = catalogo[selectEl.value];
+        if (!item) return;
+        const cant = parseInt(document.getElementById('cantidad').value, 10) || 1;
+        const kg = (item.kg * cant).toFixed(3);
+        const pts = item.pts * cant;
+        document.getElementById('preview_calc').textContent = `Equivale a ${kg} kg · Ganarás +${pts} pts`;
+    }
+
+    function cambiarCant(delta) {
+        const input = document.getElementById('cantidad');
+        let val = (parseInt(input.value, 10) || 1) + delta;
+        if (val < 1) val = 1;
+        if (val > limiteMax) val = limiteMax;
+        input.value = val;
+        actualizarCalculo();
+    }
+
+    function mostrarTab(tabId) {
+        ['tab-inicio', 'tab-reciclar', 'tab-recompensas', 'tab-perfil'].forEach((id) => {
+            document.getElementById(id).classList.add('hidden');
+            const navBtn = document.getElementById('nav-' + id);
+            if (navBtn) {
+                navBtn.classList.remove('font-semibold', 'text-[#3F6B4A]');
+                navBtn.classList.add('font-medium', 'text-[#4E5E53]');
+            }
+        });
+
+        document.getElementById(tabId).classList.remove('hidden');
+        const activeNav = document.getElementById('nav-' + tabId);
+        if (activeNav) {
+            activeNav.classList.remove('font-medium', 'text-[#4E5E53]');
+            activeNav.classList.add('font-semibold', 'text-[#3F6B4A]');
+        }
+
+        const headerGeneral = document.getElementById('header-general');
+        if (headerGeneral) {
+            headerGeneral.classList.toggle('hidden', tabId === 'tab-perfil');
+        }
+    }
+
+    function toggleDetallePerfil(panelId) {
+        const panel = document.getElementById(panelId);
+        if (!panel) return;
+        ['panel-config-perfil', 'panel-ayuda-perfil'].forEach((id) => {
+            if (id !== panelId) {
+                document.getElementById(id).classList.add('hidden');
+            }
+        });
+        panel.classList.toggle('hidden');
+    }
+
+    function aplicarBarraNivel() {
+        const barraNivel = document.getElementById('barra-nivel');
+        if (!barraNivel) return;
+        const pct = Math.max(0, Math.min(100, parseFloat(barraNivel.dataset.pct) || 0));
+        barraNivel.style.width = `${pct}%`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        actualizarCalculo();
+        aplicarBarraNivel();
+    });
+</script>
+{% endblock %}

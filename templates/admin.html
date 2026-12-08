@@ -1,0 +1,1347 @@
+{% extends "base.html" %}
+{% from "_icons.html" import brand_logo, icon, material_dot, status_chip %}
+
+{% block title %}{{ cfg['nombre_plataforma'] }} - Panel Administrador{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block body_class %}bg-[#F6F5F0] text-[#1E2B22] min-h-screen flex flex-col lg:flex-row{% endblock %}
+
+{% block content %}
+<!-- Barra superior móvil -->
+<header class="lg:hidden bg-[#1E2B22] text-[#F6F5F0] px-4 py-3 flex items-center justify-between border-b border-white/10">
+    <div class="flex items-center gap-2.5">
+        {% if cfg['logo_url'] %}
+            <img src="{{ cfg['logo_url'] }}" alt="Logo" class="w-7 h-7 object-contain rounded-[6px] bg-[#F6F5F0] p-0.5">
+        {% else %}
+            <span class="w-7 h-7 rounded-[6px] bg-[#F6F5F0] flex items-center justify-center">
+                {{ brand_logo('w-5 h-5', '#3F6B4A') }}
+            </span>
+        {% endif %}
+        <span class="font-semibold text-base tracking-[-0.01em]">{{ cfg['nombre_plataforma'] }}</span>
+    </div>
+    <button type="button" onclick="toggleAdminSidebar()" aria-label="Abrir menú" class="p-2 rounded-[8px] text-[#F6F5F0] hover:bg-white/10 min-w-[44px] min-h-[44px] flex items-center justify-center">
+        {{ icon('menu', 'w-5 h-5') }}
+    </button>
+</header>
+
+<!-- Backdrop móvil -->
+<div id="admin-sidebar-backdrop" onclick="toggleAdminSidebar(false)" class="hidden fixed inset-0 bg-[#1E2B22]/40 z-30 lg:hidden"></div>
+
+<!-- Sidebar -->
+<aside id="admin-sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-[#1E2B22] text-[#F6F5F0] p-5 flex flex-col justify-between shrink-0 -translate-x-full lg:translate-x-0 transition-transform duration-150">
+    <div>
+        <div class="flex items-center gap-2.5 px-2 mb-1">
+            {% if cfg['logo_url'] %}
+                <img src="{{ cfg['logo_url'] }}" alt="Logo" class="w-8 h-8 object-contain rounded-[8px] bg-[#F6F5F0] p-0.5 shrink-0">
+            {% else %}
+                <span class="w-8 h-8 rounded-[8px] bg-[#F6F5F0] flex items-center justify-center shrink-0">
+                    {{ brand_logo('w-5 h-5', '#3F6B4A') }}
+                </span>
+            {% endif %}
+            <h1 class="text-lg font-semibold tracking-[-0.02em] text-[#F6F5F0] truncate">{{ cfg['nombre_plataforma'] }}</h1>
+        </div>
+        <p class="text-[11px] uppercase tracking-wider font-medium text-[#98B59C] px-2 mb-7">Administración</p>
+
+        <nav aria-label="Navegación administrativa" class="space-y-1 text-sm">
+            <a href="/admin?tab=dashboard" class="flex items-center gap-3 px-3 py-2.5 rounded-[10px] {{ 'bg-[#3F6B4A]/30 text-[#F6F5F0] font-medium' if tab=='dashboard' else 'text-[#B7C4BA] hover:bg-white/5 hover:text-[#F6F5F0]' }}">
+                <span class="{{ 'text-[#98B59C]' if tab=='dashboard' else '' }}">{{ icon('layout-dashboard', 'w-[18px] h-[18px]') }}</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="/admin?tab=usuarios" class="flex items-center gap-3 px-3 py-2.5 rounded-[10px] {{ 'bg-[#3F6B4A]/30 text-[#F6F5F0] font-medium' if tab=='usuarios' else 'text-[#B7C4BA] hover:bg-white/5 hover:text-[#F6F5F0]' }}">
+                <span class="{{ 'text-[#98B59C]' if tab=='usuarios' else '' }}">{{ icon('users', 'w-[18px] h-[18px]') }}</span>
+                <span>Usuarios</span>
+            </a>
+            <a href="/admin?tab=reportes" class="flex items-center gap-3 px-3 py-2.5 rounded-[10px] {{ 'bg-[#3F6B4A]/30 text-[#F6F5F0] font-medium' if tab=='reportes' else 'text-[#B7C4BA] hover:bg-white/5 hover:text-[#F6F5F0]' }}">
+                <span class="{{ 'text-[#98B59C]' if tab=='reportes' else '' }}">{{ icon('recycle', 'w-[18px] h-[18px]') }}</span>
+                <span>Reciclaje</span>
+            </a>
+            <a href="/admin?tab=recompensas" class="flex items-center gap-3 px-3 py-2.5 rounded-[10px] {{ 'bg-[#3F6B4A]/30 text-[#F6F5F0] font-medium' if tab=='recompensas' else 'text-[#B7C4BA] hover:bg-white/5 hover:text-[#F6F5F0]' }}">
+                <span class="{{ 'text-[#98B59C]' if tab=='recompensas' else '' }}">{{ icon('gift', 'w-[18px] h-[18px]') }}</span>
+                <span>Recompensas</span>
+            </a>
+            <a href="/admin?tab=estadisticas" class="flex items-center gap-3 px-3 py-2.5 rounded-[10px] {{ 'bg-[#3F6B4A]/30 text-[#F6F5F0] font-medium' if tab=='estadisticas' else 'text-[#B7C4BA] hover:bg-white/5 hover:text-[#F6F5F0]' }}">
+                <span class="{{ 'text-[#98B59C]' if tab=='estadisticas' else '' }}">{{ icon('bar-chart-3', 'w-[18px] h-[18px]') }}</span>
+                <span>Reportes</span>
+            </a>
+            <a href="/admin?tab=config" class="flex items-center gap-3 px-3 py-2.5 rounded-[10px] {{ 'bg-[#3F6B4A]/30 text-[#F6F5F0] font-medium' if tab=='config' else 'text-[#B7C4BA] hover:bg-white/5 hover:text-[#F6F5F0]' }}">
+                <span class="{{ 'text-[#98B59C]' if tab=='config' else '' }}">{{ icon('settings', 'w-[18px] h-[18px]') }}</span>
+                <span>Configuración</span>
+            </a>
+        </nav>
+    </div>
+
+    <div class="pt-4 border-t border-white/10">
+        <a href="/logout" class="flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium text-[#B7C4BA] hover:bg-white/5 hover:text-[#F6F5F0]">
+            {{ icon('log-out', 'w-[18px] h-[18px]') }}
+            <span>Cerrar sesión</span>
+        </a>
+    </div>
+</aside>
+
+<main class="flex-1 p-5 sm:p-6 lg:p-8 overflow-y-auto min-w-0">
+    {% if tab == 'dashboard' %}
+        <div class="mb-6">
+            <h2 class="text-2xl font-semibold tracking-[-0.02em] text-[#1E2B22]">Dashboard institucional</h2>
+            <p class="text-xs text-[#4E5E53] mt-1">Resumen operativo de recuperación de materiales y canjes.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+            <div class="udx-card p-5">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-xs font-medium text-[#4E5E53]">Estudiantes activos</p>
+                    <span class="text-[#3F6B4A]">{{ icon('users', 'w-4 h-4') }}</span>
+                </div>
+                <p class="text-2xl font-semibold text-[#1E2B22] mt-2 tabular-nums">{{ total_users }}</p>
+            </div>
+            <div class="udx-card p-5">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-xs font-medium text-[#4E5E53]">Material recuperado</p>
+                    <span class="text-[#3F6B4A]">{{ icon('recycle', 'w-4 h-4') }}</span>
+                </div>
+                <p class="text-2xl font-semibold text-[#1E2B22] mt-2 tabular-nums">{{ "%.2f"|format(stats['kg'] or 0) }} kg</p>
+            </div>
+            <div class="udx-card p-5">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-xs font-medium text-[#4E5E53]">Puntos emitidos</p>
+                    <span class="text-[#3F6B4A]">{{ icon('award', 'w-4 h-4') }}</span>
+                </div>
+                <p class="text-2xl font-semibold text-[#1E2B22] mt-2 tabular-nums">{{ stats['pts'] or 0 }}</p>
+            </div>
+            <div class="udx-card p-5">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-xs font-medium text-[#4E5E53]">Recompensas completadas</p>
+                    <span class="text-[#3F6B4A]">{{ icon('gift', 'w-4 h-4') }}</span>
+                </div>
+                <p class="text-2xl font-semibold text-[#1E2B22] mt-2 tabular-nums">{{ recompensas_completadas }}</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <div class="udx-card p-5 sm:p-6">
+                <h3 class="text-base font-semibold text-[#1E2B22] mb-4">Reciclaje por categoría (kg)</h3>
+                <div class="h-56">
+                    <canvas id="graficaCategoria"></canvas>
+                </div>
+            </div>
+            <div class="udx-card p-5 sm:p-6">
+                <h3 class="text-base font-semibold text-[#1E2B22] mb-4">Reciclaje en el tiempo (kg)</h3>
+                <div class="h-56">
+                    <canvas id="graficaTiempo"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="udx-card p-5 sm:p-6 mb-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-base font-semibold text-[#1E2B22]">Actividad reciente</h3>
+                <a href="/admin?tab=reportes" class="inline-flex items-center gap-1 text-xs text-[#3F6B4A] font-medium hover:underline">
+                    <span>Ver todo</span>
+                    {{ icon('arrow-right', 'w-3.5 h-3.5') }}
+                </a>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead>
+                        <tr class="border-b border-[#DFE7DE] text-[#4E5E53] text-xs font-medium">
+                            <th class="pb-3 pr-4 font-medium">Usuario</th>
+                            <th class="pb-3 pr-4 font-medium">Material</th>
+                            <th class="pb-3 pr-4 font-medium">Detalle / Peso</th>
+                            <th class="pb-3 pr-4 font-medium">Fecha</th>
+                            <th class="pb-3 font-medium">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#DFE7DE]">
+                        {% for act in actividad_reciente %}
+                        <tr class="text-xs hover:bg-[#F6F5F0]/70">
+                            <td class="py-3 pr-4 font-medium text-[#1E2B22] whitespace-nowrap">{{ act['nombre'] }}</td>
+                            <td class="py-3 pr-4 whitespace-nowrap">
+                                <span class="inline-flex items-center gap-2 text-[#1E2B22]">
+                                    {{ material_dot(act['material']) }}
+                                    <span>{{ act['material'] }}</span>
+                                </span>
+                            </td>
+                            <td class="py-3 pr-4 text-[#4E5E53] tabular-nums">{{ act['detalle'] }} ({{ act['cantidad_kg'] }} kg)</td>
+                            <td class="py-3 pr-4 text-[#4E5E53] whitespace-nowrap tabular-nums" data-udx-date="{{ act['fecha'] }}" data-udx-time="true">{{ act['fecha'] }}</td>
+                            <td class="py-3 whitespace-nowrap">{{ status_chip(act['estado']) }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="py-6 text-center text-xs text-[#4E5E53]">Sin actividad registrada por el momento.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="udx-card p-5 sm:p-6">
+            <h3 class="text-base font-semibold text-[#1E2B22] mb-4">Nivel de llenado en contenedores</h3>
+            <div class="space-y-4 text-sm">
+                {% for p in puntos_acopio %}
+                {% set nivel = p['nivel_llenado']|int %}
+                <div>
+                    <div class="flex justify-between items-center text-xs mb-1.5 gap-2">
+                        <span class="font-medium text-[#1E2B22]">{{ p['nombre'] }} <span class="text-[#4E5E53] font-normal">({{ p['codigo_qr'] }})</span></span>
+                        <span class="tabular-nums font-medium {{ 'text-[#8C3B3B]' if nivel >= 80 else 'text-[#3F6B4A]' }}">
+                            {{ nivel }}%{{ ' · Programar vaciado' if nivel >= 80 else '' }}
+                        </span>
+                    </div>
+                    <div class="w-full bg-[#DFE7DE] h-2 rounded-full overflow-hidden">
+                        <div data-udx-fill="{{ nivel }}" class="h-2 rounded-full {{ 'bg-[#1E2B22]' if nivel >= 80 else 'bg-[#3F6B4A]' }}" style="width: 0%;"></div>
+                    </div>
+                </div>
+                {% else %}
+                <p class="text-xs text-[#4E5E53]">No hay contenedores configurados.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <script id="dash-cat-labels" type="application/json">{{ cat_labels | tojson }}</script>
+        <script id="dash-cat-values" type="application/json">{{ cat_values | tojson }}</script>
+        <script id="dash-tiempo-labels" type="application/json">{{ tiempo_labels | tojson }}</script>
+        <script id="dash-tiempo-values" type="application/json">{{ tiempo_values | tojson }}</script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                if (typeof Chart === 'undefined') return;
+                Chart.defaults.font.family = "'DM Sans', system-ui, -apple-system, sans-serif";
+                Chart.defaults.font.size = 12;
+                Chart.defaults.color = '#4E5E53';
+
+                const catLabels = JSON.parse(document.getElementById('dash-cat-labels').textContent);
+                const catValues = JSON.parse(document.getElementById('dash-cat-values').textContent);
+                const maxCatVal = Math.max(...catValues, 0);
+                let highlightedUsed = false;
+                const barColors = catValues.map((val, idx) => {
+                    if (!highlightedUsed && ((maxCatVal > 0 && val === maxCatVal) || (maxCatVal === 0 && idx === 0))) {
+                        highlightedUsed = true;
+                        return '#3F6B4A';
+                    }
+                    return '#98B59C';
+                });
+
+                new Chart(document.getElementById('graficaCategoria'), {
+                    type: 'bar',
+                    data: {
+                        labels: catLabels,
+                        datasets: [{
+                            label: 'Kilogramos (kg)',
+                            data: catValues,
+                            backgroundColor: barColors,
+                            borderRadius: 6,
+                            borderSkipped: 'bottom',
+                            maxBarThickness: 44
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#1E2B22',
+                                titleColor: '#F6F5F0',
+                                bodyColor: '#F6F5F0',
+                                padding: 10,
+                                cornerRadius: 8
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                border: { display: false }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: '#DFE7DE' },
+                                border: { display: false },
+                                ticks: { padding: 8 }
+                            }
+                        }
+                    }
+                });
+
+                const rawTiempoLabels = JSON.parse(document.getElementById('dash-tiempo-labels').textContent);
+                const tiempoLabels = rawTiempoLabels.map((d) => window.udxFormatDateShort(d, false));
+                const tiempoValues = JSON.parse(document.getElementById('dash-tiempo-values').textContent);
+
+                new Chart(document.getElementById('graficaTiempo'), {
+                    type: 'line',
+                    data: {
+                        labels: tiempoLabels,
+                        datasets: [{
+                            label: 'kg reciclados por día',
+                            data: tiempoValues,
+                            borderColor: '#3F6B4A',
+                            borderWidth: 2,
+                            backgroundColor: 'rgba(63, 107, 74, 0.08)',
+                            fill: true,
+                            tension: 0.25,
+                            pointRadius: 3,
+                            pointHoverRadius: 5,
+                            pointBackgroundColor: '#3F6B4A',
+                            pointBorderColor: '#FFFFFF',
+                            pointBorderWidth: 1.5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#1E2B22',
+                                titleColor: '#F6F5F0',
+                                bodyColor: '#F6F5F0',
+                                padding: 10,
+                                cornerRadius: 8
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                border: { display: false }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: '#DFE7DE' },
+                                border: { display: false },
+                                ticks: { padding: 8 }
+                            }
+                        }
+                    }
+                });
+            });
+        </script>
+
+    {% elif tab == 'usuarios' %}
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-6">
+            <div>
+                <h2 class="text-2xl font-semibold tracking-[-0.02em] text-[#1E2B22]">Gestión de usuarios</h2>
+                <p class="text-xs text-[#4E5E53] mt-1">Administra cuentas de estudiantes y administradores.</p>
+            </div>
+            <button type="button" onclick="abrirModalUsuario()" class="udx-btn udx-btn-primary text-xs font-semibold">
+                {{ icon('plus', 'w-4 h-4') }}
+                <span>Agregar usuario</span>
+            </button>
+        </div>
+
+        <form method="GET" class="mb-5 flex flex-wrap items-center gap-2">
+            <input type="hidden" name="tab" value="usuarios">
+            <div class="udx-input-wrap w-full sm:w-80 gap-2">
+                <span class="text-[#4E5E53]">{{ icon('search', 'w-4 h-4') }}</span>
+                <input type="text" name="q" value="{{ buscar_u }}" placeholder="Buscar por nombre, correo o carrera">
+            </div>
+            <button type="submit" class="udx-btn udx-btn-secondary text-xs font-medium">Buscar</button>
+            {% if buscar_u %}
+            <a href="/admin?tab=usuarios" class="udx-btn udx-btn-ghost udx-btn-sm text-xs">Limpiar</a>
+            {% endif %}
+        </form>
+
+        <div class="udx-card p-5 sm:p-6 overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead>
+                    <tr class="border-b border-[#DFE7DE] text-[#4E5E53] text-xs font-medium">
+                        <th class="pb-3 pr-4 font-medium">ID</th>
+                        <th class="pb-3 pr-4 font-medium">Nombre</th>
+                        <th class="pb-3 pr-4 font-medium">Correo</th>
+                        <th class="pb-3 pr-4 font-medium">Rol</th>
+                        <th class="pb-3 pr-4 font-medium">Puntos</th>
+                        <th class="pb-3 text-right font-medium">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#DFE7DE]">
+                    {% for u in usuarios %}
+                    <tr class="hover:bg-[#F6F5F0]/70 text-xs sm:text-sm">
+                        <td class="py-3 pr-4 text-xs text-[#4E5E53] tabular-nums">{{ "%03d"|format(u['id']) }}</td>
+                        <td class="py-3 pr-4 font-medium text-[#1E2B22]">{{ u['nombre'] }}</td>
+                        <td class="py-3 pr-4 text-[#4E5E53]">{{ u['correo'] }}</td>
+                        <td class="py-3 pr-4 capitalize text-[#1E2B22]">{{ u['rol'] }}</td>
+                        <td class="py-3 pr-4 font-semibold text-[#3F6B4A] tabular-nums">{{ u['puntos'] if u['rol']=='estudiante' else '-' }}</td>
+                        <td class="py-3 text-right whitespace-nowrap space-x-1">
+                            <button type="button"
+                                data-id="{{ u['id'] }}"
+                                data-nombre="{{ u['nombre'] }}"
+                                data-correo="{{ u['correo'] }}"
+                                data-carrera="{{ u['carrera'] or '' }}"
+                                data-rol="{{ u['rol'] }}"
+                                data-puntos="{{ u['puntos'] }}"
+                                onclick="editarUsuarioBtn(this)"
+                                class="udx-btn udx-btn-ghost udx-btn-sm text-[#3F6B4A]">
+                                {{ icon('pencil', 'w-3.5 h-3.5') }}
+                                <span>Editar</span>
+                            </button>
+                            {% if u['rol'] != 'admin' %}
+                            <form method="POST" action="/admin/usuarios/eliminar/{{ u['id'] }}" class="inline" onsubmit="return confirm('¿Eliminar este usuario?')">
+                                <button type="submit" class="udx-btn udx-btn-ghost udx-btn-sm text-[#8C3B3B]">
+                                    {{ icon('trash-2', 'w-3.5 h-3.5') }}
+                                    <span>Eliminar</span>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-xs text-[#4E5E53]">No se encontraron usuarios con ese criterio.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div id="modalUsuario" class="hidden fixed inset-0 bg-[#1E2B22]/40 flex items-center justify-center p-4 z-50">
+            <form method="POST" action="/admin/usuarios/guardar" class="udx-card p-6 w-full max-w-md space-y-3.5">
+                <h3 id="modalUsuarioTitulo" class="font-semibold text-base text-[#1E2B22]">Agregar usuario</h3>
+                <input type="hidden" name="id" id="u_id">
+                <div>
+                    <label for="u_nombre" class="block text-xs font-medium text-[#4E5E53] mb-1">Nombre completo</label>
+                    <input type="text" name="nombre" id="u_nombre" placeholder="Nombre completo" required class="udx-input w-full">
+                </div>
+                <div>
+                    <label for="u_correo" class="block text-xs font-medium text-[#4E5E53] mb-1">Correo electrónico</label>
+                    <input type="email" name="correo" id="u_correo" placeholder="Correo electrónico" required class="udx-input w-full">
+                </div>
+                <div>
+                    <label for="u_pass" class="block text-xs font-medium text-[#4E5E53] mb-1">Contraseña</label>
+                    <input type="password" name="password" id="u_pass" placeholder="Opcional al editar" class="udx-input w-full">
+                </div>
+                <div>
+                    <label for="u_carrera" class="block text-xs font-medium text-[#4E5E53] mb-1">Carrera o área</label>
+                    <input type="text" name="carrera" id="u_carrera" placeholder="Carrera o área" value="Ingeniería en Sistemas" class="udx-input w-full">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="u_rol" class="block text-xs font-medium text-[#4E5E53] mb-1">Rol</label>
+                        <select name="rol" id="u_rol" class="udx-input w-full">
+                            <option value="estudiante">Estudiante</option>
+                            <option value="admin">Administrador</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="u_puntos" class="block text-xs font-medium text-[#4E5E53] mb-1">Puntos</label>
+                        <input type="number" name="puntos" id="u_puntos" placeholder="Puntos" value="120" class="udx-input w-full tabular-nums">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="document.getElementById('modalUsuario').classList.add('hidden')" class="udx-btn udx-btn-ghost">Cancelar</button>
+                    <button type="submit" class="udx-btn udx-btn-primary font-semibold">Guardar</button>
+                </div>
+            </form>
+        </div>
+
+        <script>
+            function abrirModalUsuario() {
+                document.getElementById('modalUsuarioTitulo').textContent = 'Agregar usuario';
+                document.getElementById('u_id').value = '';
+                document.getElementById('u_nombre').value = '';
+                document.getElementById('u_correo').value = '';
+                document.getElementById('u_pass').value = '';
+                document.getElementById('u_carrera').value = 'Ingeniería en Sistemas';
+                document.getElementById('u_rol').value = 'estudiante';
+                document.getElementById('u_puntos').value = 120;
+                document.getElementById('modalUsuario').classList.remove('hidden');
+            }
+            function editarUsuarioBtn(el) {
+                document.getElementById('modalUsuarioTitulo').textContent = 'Editar usuario';
+                document.getElementById('u_id').value = el.dataset.id;
+                document.getElementById('u_nombre').value = el.dataset.nombre;
+                document.getElementById('u_correo').value = el.dataset.correo;
+                document.getElementById('u_pass').value = '';
+                document.getElementById('u_carrera').value = el.dataset.carrera;
+                document.getElementById('u_rol').value = el.dataset.rol;
+                document.getElementById('u_puntos').value = el.dataset.puntos;
+                document.getElementById('modalUsuario').classList.remove('hidden');
+            }
+        </script>
+
+    {% elif tab == 'reportes' %}
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-6">
+            <div>
+                <h2 class="text-2xl font-semibold tracking-[-0.02em] text-[#1E2B22]">Registros de reciclaje</h2>
+                <p class="text-xs text-[#4E5E53] mt-1">Valida, filtra o edita entregas y canjes registrados.</p>
+            </div>
+            <a href="/admin/exportar" class="udx-btn udx-btn-secondary text-xs font-medium">
+                {{ icon('download', 'w-4 h-4') }}
+                <span>Exportar CSV</span>
+            </a>
+        </div>
+
+        <form method="GET" class="udx-card p-4 mb-5 flex flex-wrap gap-3 items-end text-sm">
+            <input type="hidden" name="tab" value="reportes">
+            <div>
+                <label for="f_inicio" class="block text-xs font-medium text-[#4E5E53] mb-1">Fecha inicio</label>
+                <input id="f_inicio" type="date" name="fecha_inicio" value="{{ f_inicio }}" class="udx-input">
+            </div>
+            <div>
+                <label for="f_fin" class="block text-xs font-medium text-[#4E5E53] mb-1">Fecha fin</label>
+                <input id="f_fin" type="date" name="fecha_fin" value="{{ f_fin }}" class="udx-input">
+            </div>
+            <div>
+                <label for="f_mat" class="block text-xs font-medium text-[#4E5E53] mb-1">Material</label>
+                <select id="f_mat" name="material" class="udx-input">
+                    {% for m in ['Todos', 'Plástico', 'Papel', 'Vidrio', 'Cartón', 'Aluminio', 'Canje'] %}
+                    <option value="{{ m }}" {% if f_mat==m %}selected{% endif %}>{{ m }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="udx-btn udx-btn-primary text-xs font-semibold">Filtrar</button>
+            <a href="/admin?tab=reportes" class="udx-btn udx-btn-ghost text-xs">Limpiar</a>
+        </form>
+
+        <div class="udx-card p-5 sm:p-6 overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead>
+                    <tr class="border-b border-[#DFE7DE] text-[#4E5E53] text-xs font-medium">
+                        <th class="pb-3 pr-4 font-medium">ID</th>
+                        <th class="pb-3 pr-4 font-medium">Usuario</th>
+                        <th class="pb-3 pr-4 font-medium">Material</th>
+                        <th class="pb-3 pr-4 font-medium">Cantidad (kg)</th>
+                        <th class="pb-3 pr-4 font-medium">Fecha</th>
+                        <th class="pb-3 pr-4 font-medium">Estado</th>
+                        <th class="pb-3 text-right font-medium">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#DFE7DE]">
+                    {% for r in registros %}
+                    <tr class="hover:bg-[#F6F5F0]/70 text-xs sm:text-sm">
+                        <td class="py-3 pr-4 text-xs text-[#4E5E53] tabular-nums">{{ r['id'] }}</td>
+                        <td class="py-3 pr-4 font-medium text-[#1E2B22] whitespace-nowrap">{{ r['nombre'] }}</td>
+                        <td class="py-3 pr-4 whitespace-nowrap">
+                            <span class="inline-flex items-center gap-2 text-[#1E2B22]">
+                                {{ material_dot(r['material']) }}
+                                <span>{{ r['material'] }}</span>
+                            </span>
+                        </td>
+                        <td class="py-3 pr-4 text-[#4E5E53] tabular-nums">{{ r['cantidad_kg'] }} kg</td>
+                        <td class="py-3 pr-4 text-xs text-[#4E5E53] whitespace-nowrap tabular-nums" data-udx-date="{{ r['fecha'] }}" data-udx-time="true">{{ r['fecha'] }}</td>
+                        <td class="py-3 pr-4 whitespace-nowrap">{{ status_chip(r['estado']) }}</td>
+                        <td class="py-3 text-right whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1">
+                                {% if r['estado'] == 'Pendiente' %}
+                                <form method="POST" action="/admin/validar/{{ r['id'] }}" class="inline">
+                                    <button type="submit" aria-label="Validar registro" title="Validar" class="w-8 h-8 inline-flex items-center justify-center rounded-[8px] bg-[#EDF2EC] text-[#3F6B4A] hover:bg-[#3F6B4A] hover:text-[#F6F5F0]">
+                                        {{ icon('check', 'w-4 h-4') }}
+                                    </button>
+                                </form>
+                                <form method="POST" action="/admin/rechazar/{{ r['id'] }}" class="inline">
+                                    <button type="submit" aria-label="Rechazar registro" title="Rechazar" class="w-8 h-8 inline-flex items-center justify-center rounded-[8px] bg-[#F4EBEB] text-[#8C3B3B] hover:bg-[#DFE7DE]">
+                                        {{ icon('x', 'w-4 h-4') }}
+                                    </button>
+                                </form>
+                                {% endif %}
+                                <button type="button"
+                                    data-id="{{ r['id'] }}"
+                                    data-material="{{ r['material'] }}"
+                                    data-kg="{{ r['cantidad_kg'] }}"
+                                    data-pts="{{ r['puntos_ganados'] }}"
+                                    data-estado="{{ r['estado'] }}"
+                                    onclick="editarRegistroBtn(this)"
+                                    aria-label="Editar registro"
+                                    title="Editar"
+                                    class="w-8 h-8 inline-flex items-center justify-center rounded-[8px] text-[#4E5E53] hover:bg-[#DFE7DE] hover:text-[#1E2B22]">
+                                    {{ icon('pencil', 'w-4 h-4') }}
+                                </button>
+                                <form method="POST" action="/admin/registros/eliminar/{{ r['id'] }}" class="inline" onsubmit="return confirm('¿Eliminar este registro?')">
+                                    <button type="submit" aria-label="Eliminar registro" title="Eliminar" class="w-8 h-8 inline-flex items-center justify-center rounded-[8px] text-[#8C3B3B] hover:bg-[#F4EBEB]">
+                                        {{ icon('trash-2', 'w-4 h-4') }}
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="py-8 text-center text-xs text-[#4E5E53]">No hay registros para los filtros seleccionados.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div id="modalRegistro" class="hidden fixed inset-0 bg-[#1E2B22]/40 flex items-center justify-center p-4 z-50">
+            <form method="POST" action="/admin/registros/editar" class="udx-card p-6 w-full max-w-md space-y-3.5">
+                <h3 class="font-semibold text-base text-[#1E2B22]">Editar registro</h3>
+                <input type="hidden" name="id" id="reg_id">
+                <div>
+                    <label for="reg_material" class="block text-xs font-medium text-[#4E5E53] mb-1">Material</label>
+                    <input type="text" name="material" id="reg_material" required class="udx-input w-full">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="reg_kg" class="block text-xs font-medium text-[#4E5E53] mb-1">Cantidad (kg)</label>
+                        <input type="number" step="0.001" name="cantidad_kg" id="reg_kg" required class="udx-input w-full tabular-nums">
+                    </div>
+                    <div>
+                        <label for="reg_pts" class="block text-xs font-medium text-[#4E5E53] mb-1">Puntos</label>
+                        <input type="number" name="puntos_ganados" id="reg_pts" required class="udx-input w-full tabular-nums">
+                    </div>
+                </div>
+                <div>
+                    <label for="reg_estado" class="block text-xs font-medium text-[#4E5E53] mb-1">Estado</label>
+                    <select name="estado" id="reg_estado" class="udx-input w-full">
+                        <option value="Validado">Validado</option>
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="Rechazado">Rechazado</option>
+                        <option value="Canjeado">Canjeado</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="document.getElementById('modalRegistro').classList.add('hidden')" class="udx-btn udx-btn-ghost">Cancelar</button>
+                    <button type="submit" class="udx-btn udx-btn-primary font-semibold">Guardar</button>
+                </div>
+            </form>
+        </div>
+
+        <script>
+            function editarRegistroBtn(el) {
+                document.getElementById('reg_id').value = el.dataset.id;
+                document.getElementById('reg_material').value = el.dataset.material;
+                document.getElementById('reg_kg').value = el.dataset.kg;
+                document.getElementById('reg_pts').value = el.dataset.pts;
+                document.getElementById('reg_estado').value = el.dataset.estado;
+                document.getElementById('modalRegistro').classList.remove('hidden');
+            }
+        </script>
+
+    {% elif tab == 'recompensas' %}
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-6">
+            <div>
+                <h2 class="text-2xl font-semibold tracking-[-0.02em] text-[#1E2B22]">Gestión de recompensas</h2>
+                <p class="text-xs text-[#4E5E53] mt-1">Configura los beneficios disponibles para canje estudiantil.</p>
+            </div>
+            <button type="button" onclick="abrirModalRecompensa()" class="udx-btn udx-btn-primary text-xs font-semibold">
+                {{ icon('plus', 'w-4 h-4') }}
+                <span>Nueva recompensa</span>
+            </button>
+        </div>
+
+        <div class="udx-card p-5 sm:p-6 overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead>
+                    <tr class="border-b border-[#DFE7DE] text-[#4E5E53] text-xs font-medium">
+                        <th class="pb-3 pr-4 font-medium">ID</th>
+                        <th class="pb-3 pr-4 font-medium">Recompensa</th>
+                        <th class="pb-3 pr-4 font-medium">Descripción</th>
+                        <th class="pb-3 pr-4 font-medium">Puntos requeridos</th>
+                        <th class="pb-3 pr-4 font-medium">Estado</th>
+                        <th class="pb-3 text-right font-medium">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#DFE7DE]">
+                    {% for rec in recompensas %}
+                    <tr class="hover:bg-[#F6F5F0]/70 text-xs sm:text-sm">
+                        <td class="py-3 pr-4 text-xs text-[#4E5E53] tabular-nums">R{{ "%02d"|format(rec['id']) }}</td>
+                        <td class="py-3 pr-4 font-medium text-[#1E2B22]">{{ rec['titulo'] }}</td>
+                        <td class="py-3 pr-4 text-[#4E5E53]">{{ rec['descripcion'] }}</td>
+                        <td class="py-3 pr-4 font-semibold text-[#3F6B4A] tabular-nums">{{ rec['costo_pts'] }}</td>
+                        <td class="py-3 pr-4">{{ status_chip(rec['estado']) }}</td>
+                        <td class="py-3 text-right whitespace-nowrap space-x-1">
+                            <button type="button"
+                                data-id="{{ rec['id'] }}"
+                                data-titulo="{{ rec['titulo'] }}"
+                                data-desc="{{ rec['descripcion'] }}"
+                                data-pts="{{ rec['costo_pts'] }}"
+                                data-estado="{{ rec['estado'] }}"
+                                data-ubicacion="{{ rec['ubicacion'] }}"
+                                onclick="editarRecompensaBtn(this)"
+                                class="udx-btn udx-btn-ghost udx-btn-sm text-[#3F6B4A]">
+                                {{ icon('pencil', 'w-3.5 h-3.5') }}
+                                <span>Editar</span>
+                            </button>
+                            <form method="POST" action="/admin/recompensas/eliminar/{{ rec['id'] }}" class="inline" onsubmit="return confirm('¿Eliminar esta recompensa?')">
+                                <button type="submit" class="udx-btn udx-btn-ghost udx-btn-sm text-[#8C3B3B]">
+                                    {{ icon('trash-2', 'w-3.5 h-3.5') }}
+                                    <span>Eliminar</span>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div id="modalRecompensa" class="hidden fixed inset-0 bg-[#1E2B22]/40 flex items-center justify-center p-4 z-50">
+            <form method="POST" action="/admin/recompensas/guardar" class="udx-card p-6 w-full max-w-md space-y-3.5">
+                <h3 id="modalRecTitulo" class="font-semibold text-base text-[#1E2B22]">Nueva recompensa</h3>
+                <input type="hidden" name="id" id="rec_id">
+                <div>
+                    <label for="rec_titulo" class="block text-xs font-medium text-[#4E5E53] mb-1">Nombre de la recompensa</label>
+                    <input type="text" name="titulo" id="rec_titulo" placeholder="Ej. Café americano" required class="udx-input w-full">
+                </div>
+                <div>
+                    <label for="rec_desc" class="block text-xs font-medium text-[#4E5E53] mb-1">Descripción breve</label>
+                    <input type="text" name="descripcion" id="rec_desc" placeholder="Descripción breve" required class="udx-input w-full">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="rec_pts" class="block text-xs font-medium text-[#4E5E53] mb-1">Puntos requeridos</label>
+                        <input type="number" name="costo_pts" id="rec_pts" value="100" required class="udx-input w-full tabular-nums">
+                    </div>
+                    <div>
+                        <label for="rec_estado" class="block text-xs font-medium text-[#4E5E53] mb-1">Estado</label>
+                        <select name="estado" id="rec_estado" class="udx-input w-full">
+                            <option value="Activa">Activa</option>
+                            <option value="Inactiva">Inactiva</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label for="rec_ubicacion" class="block text-xs font-medium text-[#4E5E53] mb-1">Ubicación de canje</label>
+                    <input type="text" name="ubicacion" id="rec_ubicacion" placeholder="Ubicación de canje" value="Cafetería Central" class="udx-input w-full">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="document.getElementById('modalRecompensa').classList.add('hidden')" class="udx-btn udx-btn-ghost">Cancelar</button>
+                    <button type="submit" class="udx-btn udx-btn-primary font-semibold">Guardar</button>
+                </div>
+            </form>
+        </div>
+
+        <script>
+            function abrirModalRecompensa() {
+                document.getElementById('modalRecTitulo').textContent = 'Nueva recompensa';
+                document.getElementById('rec_id').value = '';
+                document.getElementById('rec_titulo').value = '';
+                document.getElementById('rec_desc').value = '';
+                document.getElementById('rec_pts').value = 100;
+                document.getElementById('rec_estado').value = 'Activa';
+                document.getElementById('rec_ubicacion').value = 'Cafetería Central';
+                document.getElementById('modalRecompensa').classList.remove('hidden');
+            }
+            function editarRecompensaBtn(el) {
+                document.getElementById('modalRecTitulo').textContent = 'Editar recompensa';
+                document.getElementById('rec_id').value = el.dataset.id;
+                document.getElementById('rec_titulo').value = el.dataset.titulo;
+                document.getElementById('rec_desc').value = el.dataset.desc;
+                document.getElementById('rec_pts').value = el.dataset.pts;
+                document.getElementById('rec_estado').value = el.dataset.estado;
+                document.getElementById('rec_ubicacion').value = el.dataset.ubicacion;
+                document.getElementById('modalRecompensa').classList.remove('hidden');
+            }
+        </script>
+
+    {% elif tab == 'estadisticas' %}
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-6">
+            <div>
+                <h2 class="text-2xl font-semibold tracking-[-0.02em] text-[#1E2B22]">Reportes y estadísticas</h2>
+                <p class="text-xs text-[#4E5E53] mt-1">Desglose de recuperación por periodo y tipo de material.</p>
+            </div>
+            <a href="/admin/exportar" class="udx-btn udx-btn-secondary text-xs font-medium">
+                {{ icon('download', 'w-4 h-4') }}
+                <span>Exportar CSV</span>
+            </a>
+        </div>
+
+        <form method="GET" class="udx-card p-4 mb-6 flex flex-wrap gap-3 items-end text-sm">
+            <input type="hidden" name="tab" value="estadisticas">
+            <div>
+                <label for="rep_mes" class="block text-xs font-medium text-[#4E5E53] mb-1">Mes</label>
+                <select id="rep_mes" name="mes" class="udx-input">
+                    <option value="Todos" {% if rep_mes=='Todos' %}selected{% endif %}>Todos los meses</option>
+                    <option value="11" {% if rep_mes=='11' %}selected{% endif %}>Noviembre</option>
+                    <option value="12" {% if rep_mes=='12' %}selected{% endif %}>Diciembre</option>
+                </select>
+            </div>
+            <div>
+                <label for="rep_anio" class="block text-xs font-medium text-[#4E5E53] mb-1">Año</label>
+                <select id="rep_anio" name="anio" class="udx-input">
+                    <option value="Todos" {% if rep_anio=='Todos' %}selected{% endif %}>Todos</option>
+                    <option value="2026" {% if rep_anio=='2026' %}selected{% endif %}>2026</option>
+                </select>
+            </div>
+            <button type="submit" class="udx-btn udx-btn-primary text-xs font-semibold">Generar reporte</button>
+        </form>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <div class="udx-card p-5 sm:p-6">
+                <h3 class="text-base font-semibold text-[#1E2B22] mb-4">Reciclaje por material (kg)</h3>
+                <div class="h-56">
+                    <canvas id="graficaRepMat"></canvas>
+                </div>
+            </div>
+            <div class="udx-card p-5 sm:p-6 flex flex-col justify-center">
+                <h3 class="text-base font-semibold text-[#1E2B22] mb-4">Resumen del periodo</h3>
+                <div class="grid grid-cols-2 gap-3.5">
+                    <div class="bg-[#F6F5F0] border border-[#DFE7DE] p-4 rounded-[10px]">
+                        <p class="text-xs text-[#4E5E53]">Total reciclado</p>
+                        <p class="text-xl font-semibold text-[#3F6B4A] mt-1 tabular-nums">{{ rep_kg }} kg</p>
+                    </div>
+                    <div class="bg-[#F6F5F0] border border-[#DFE7DE] p-4 rounded-[10px]">
+                        <p class="text-xs text-[#4E5E53]">Registros validados</p>
+                        <p class="text-xl font-semibold text-[#1E2B22] mt-1 tabular-nums">{{ rep_count }}</p>
+                    </div>
+                    <div class="bg-[#F6F5F0] border border-[#DFE7DE] p-4 rounded-[10px]">
+                        <p class="text-xs text-[#4E5E53]">Estudiantes activos</p>
+                        <p class="text-xl font-semibold text-[#1E2B22] mt-1 tabular-nums">{{ total_users }}</p>
+                    </div>
+                    <div class="bg-[#F6F5F0] border border-[#DFE7DE] p-4 rounded-[10px]">
+                        <p class="text-xs text-[#4E5E53]">Puntos otorgados</p>
+                        <p class="text-xl font-semibold text-[#3F6B4A] mt-1 tabular-nums">{{ rep_pts }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script id="rep-mat-labels" type="application/json">{{ rep_mat_labels | tojson }}</script>
+        <script id="rep-mat-values" type="application/json">{{ rep_mat_values | tojson }}</script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                if (typeof Chart === 'undefined') return;
+                Chart.defaults.font.family = "'DM Sans', system-ui, -apple-system, sans-serif";
+                Chart.defaults.font.size = 12;
+                Chart.defaults.color = '#4E5E53';
+
+                const labels = JSON.parse(document.getElementById('rep-mat-labels').textContent);
+                const values = JSON.parse(document.getElementById('rep-mat-values').textContent);
+                const maxVal = Math.max(...values, 0);
+                let primarySet = false;
+                const colors = values.map((val, idx) => {
+                    if (!primarySet && ((maxVal > 0 && val === maxVal) || (maxVal === 0 && idx === 0))) {
+                        primarySet = true;
+                        return '#3F6B4A';
+                    }
+                    return '#98B59C';
+                });
+
+                new Chart(document.getElementById('graficaRepMat'), {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'kg',
+                            data: values,
+                            backgroundColor: colors,
+                            borderRadius: 6,
+                            borderSkipped: 'bottom',
+                            maxBarThickness: 44
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#1E2B22',
+                                titleColor: '#F6F5F0',
+                                bodyColor: '#F6F5F0',
+                                padding: 10,
+                                cornerRadius: 8
+                            }
+                        },
+                        scales: {
+                            x: { grid: { display: false }, border: { display: false } },
+                            y: { beginAtZero: true, grid: { color: '#DFE7DE' }, border: { display: false } }
+                        }
+                    }
+                });
+            });
+        </script>
+
+    {% elif tab == 'config' %}
+        <div class="mb-5">
+            <h2 class="text-2xl font-semibold tracking-[-0.02em] text-[#1E2B22]">Configuración del sistema</h2>
+            <p class="text-xs text-[#4E5E53] mt-1">Reglas operativas, catálogo de materiales y puntos de acopio.</p>
+        </div>
+
+        {% if msg_cfg %}
+        <div class="udx-alert udx-alert-success mb-5" role="status">
+            <span class="text-[#3F6B4A] shrink-0 mt-0.5">{{ icon('check', 'w-4 h-4') }}</span>
+            <span>{{ msg_cfg }}</span>
+        </div>
+        {% endif %}
+
+        <div class="flex gap-6 border-b border-[#DFE7DE] mb-6 text-sm font-medium flex-wrap">
+            <a href="/admin?tab=config&subtab=general" class="pb-3 border-b-2 {{ 'border-[#3F6B4A] text-[#3F6B4A] font-semibold' if subtab=='general' else 'border-transparent text-[#4E5E53] hover:text-[#1E2B22]' }}">General</a>
+            <a href="/admin?tab=config&subtab=materiales" class="pb-3 border-b-2 {{ 'border-[#3F6B4A] text-[#3F6B4A] font-semibold' if subtab=='materiales' else 'border-transparent text-[#4E5E53] hover:text-[#1E2B22]' }}">Materiales</a>
+            <a href="/admin?tab=config&subtab=puntos_qr" class="pb-3 border-b-2 {{ 'border-[#3F6B4A] text-[#3F6B4A] font-semibold' if subtab=='puntos_qr' else 'border-transparent text-[#4E5E53] hover:text-[#1E2B22]' }}">Puntos de reciclaje</a>
+            <a href="/admin?tab=config&subtab=puntos" class="pb-3 border-b-2 {{ 'border-[#3F6B4A] text-[#3F6B4A] font-semibold' if subtab=='puntos' else 'border-transparent text-[#4E5E53] hover:text-[#1E2B22]' }}">Puntos</a>
+            <a href="/admin?tab=config&subtab=notificaciones" class="pb-3 border-b-2 {{ 'border-[#3F6B4A] text-[#3F6B4A] font-semibold' if subtab=='notificaciones' else 'border-transparent text-[#4E5E53] hover:text-[#1E2B22]' }}">Notificaciones</a>
+            <a href="/admin?tab=config&subtab=seguridad" class="pb-3 border-b-2 {{ 'border-[#3F6B4A] text-[#3F6B4A] font-semibold' if subtab=='seguridad' else 'border-transparent text-[#4E5E53] hover:text-[#1E2B22]' }}">Seguridad</a>
+        </div>
+
+        {% if subtab == 'general' %}
+            <form method="POST" action="/admin/config/guardar" enctype="multipart/form-data" class="space-y-6 text-sm">
+                <input type="hidden" name="subtab" value="general">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="udx-card p-6 space-y-3.5">
+                        <h3 class="font-semibold text-base text-[#1E2B22] mb-1">Información general</h3>
+                        <div>
+                            <label for="cfg_plat" class="block text-xs font-medium text-[#4E5E53] mb-1">Nombre de la plataforma</label>
+                            <input id="cfg_plat" type="text" name="nombre_plataforma" value="{{ cfg['nombre_plataforma'] }}" class="udx-input w-full">
+                        </div>
+                        <div>
+                            <label for="cfg_inst" class="block text-xs font-medium text-[#4E5E53] mb-1">Institución</label>
+                            <input id="cfg_inst" type="text" name="institucion" value="{{ cfg['institucion'] }}" class="udx-input w-full">
+                        </div>
+                        <div>
+                            <label for="cfg_correo" class="block text-xs font-medium text-[#4E5E53] mb-1">Correo de contacto</label>
+                            <input id="cfg_correo" type="email" name="correo_contacto" value="{{ cfg['correo_contacto'] }}" class="udx-input w-full">
+                        </div>
+                        <div class="pt-1">
+                            <button type="submit" class="udx-btn udx-btn-primary font-semibold">Guardar cambios</button>
+                        </div>
+                    </div>
+
+                    <div class="udx-card p-6 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-semibold text-base text-[#1E2B22] mb-1">Logo de la plataforma</h3>
+                            <p class="text-xs text-[#4E5E53]">Se muestra en la barra lateral y en la pantalla de acceso.</p>
+                        </div>
+                        <div class="flex items-center gap-5 my-5">
+                            {% if cfg['logo_url'] %}
+                                <img src="{{ cfg['logo_url'] }}" alt="Logo actual" class="w-16 h-16 object-contain rounded-[12px] border border-[#DFE7DE] p-1.5 bg-white">
+                            {% else %}
+                                <div class="w-16 h-16 rounded-[12px] bg-[#F6F5F0] border border-[#DFE7DE] flex items-center justify-center">
+                                    {{ brand_logo('w-9 h-9', '#3F6B4A') }}
+                                </div>
+                            {% endif %}
+                            <div>
+                                <label class="udx-btn udx-btn-secondary text-xs font-medium cursor-pointer">
+                                    Cambiar logo
+                                    <input type="file" name="logo_archivo" accept="image/png,image/jpeg" class="hidden" onchange="this.form.submit()">
+                                </label>
+                                <p class="text-xs text-[#4E5E53] mt-2">PNG o JPG (máx. 2 MB)</p>
+                            </div>
+                        </div>
+                        <div class="text-xs text-[#4E5E53] border-t border-[#DFE7DE] pt-3">
+                            Marca predeterminada: Uduxi en tono institucional <code class="text-[#1E2B22]">#3F6B4A</code>.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="udx-card p-6 space-y-4">
+                    <h3 class="font-semibold text-base text-[#1E2B22]">Configuración rápida</h3>
+                    <div class="divide-y divide-[#DFE7DE]">
+                        <div class="flex items-center justify-between py-3 gap-4">
+                            <span class="text-sm text-[#1E2B22]">Permitir registro de nuevos usuarios</span>
+                            <label class="inline-flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="permitir_registro" {% if cfg['permitir_registro'] %}checked{% endif %} class="w-4 h-4 accent-[#3F6B4A]">
+                                <span class="text-xs font-medium text-[#4E5E53]">Activo</span>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between py-3 gap-4">
+                            <span class="text-sm text-[#1E2B22]">Requerir aprobación de registros de reciclaje</span>
+                            <label class="inline-flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="requiere_aprobacion" {% if cfg['requiere_aprobacion'] %}checked{% endif %} class="w-4 h-4 accent-[#3F6B4A]">
+                                <span class="text-xs font-medium text-[#4E5E53]">Activo</span>
+                            </label>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between py-3 gap-4">
+                            <span class="text-sm text-[#1E2B22]">Puntos por kilogramo reciclado</span>
+                            <div class="flex items-center gap-2">
+                                <input type="number" name="puntos_por_kg" value="{{ cfg['puntos_por_kg'] }}" class="udx-input w-24 text-center tabular-nums">
+                                <span class="text-xs text-[#4E5E53]">pts/kg</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between py-3 gap-4">
+                            <span class="text-sm text-[#1E2B22]">Mínimo de puntos para canjear recompensa</span>
+                            <div class="flex items-center gap-2">
+                                <input type="number" name="min_puntos_canje" value="{{ cfg['min_puntos_canje'] }}" class="udx-input w-24 text-center tabular-nums">
+                                <span class="text-xs text-[#4E5E53]">puntos</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between py-3 gap-4">
+                            <span class="text-sm text-[#1E2B22]">Límite de piezas por sesión y factor CO₂</span>
+                            <div class="flex items-center gap-2">
+                                <input type="number" name="limite_piezas" value="{{ cfg['limite_piezas'] }}" class="udx-input w-20 text-center tabular-nums">
+                                <span class="text-xs text-[#4E5E53]">pzas</span>
+                                <input type="number" step="0.01" name="factor_co2" value="{{ cfg['factor_co2'] }}" class="udx-input w-24 text-center tabular-nums">
+                                <span class="text-xs text-[#4E5E53]">kg CO₂</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+        {% elif subtab == 'materiales' %}
+            <div class="udx-card p-6 space-y-4 text-sm">
+                <div class="flex flex-wrap justify-between items-center gap-3">
+                    <div>
+                        <h3 class="font-semibold text-[#1E2B22] text-base">Equivalencia de materiales por pieza</h3>
+                        <p class="text-xs text-[#4E5E53] mt-0.5">Administra ítems, categorías, pesos unitarios y puntos asignados.</p>
+                    </div>
+                    <button type="button" onclick="abrirModalMaterial()" class="udx-btn udx-btn-primary text-xs font-semibold">
+                        {{ icon('plus', 'w-4 h-4') }}
+                        <span>Agregar material</span>
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead>
+                            <tr class="border-b border-[#DFE7DE] text-[#4E5E53] text-xs font-medium">
+                                <th class="pb-3 pr-4 font-medium">Ítem</th>
+                                <th class="pb-3 pr-4 font-medium">Categoría</th>
+                                <th class="pb-3 pr-4 font-medium">Peso unitario</th>
+                                <th class="pb-3 pr-4 font-medium">Puntos/pz</th>
+                                <th class="pb-3 text-right font-medium">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#DFE7DE]">
+                            {% for k, v in catalogo.items() %}
+                            <tr class="hover:bg-[#F6F5F0]/70 text-xs sm:text-sm">
+                                <td class="py-3 pr-4 font-medium text-[#1E2B22]">
+                                    <span class="inline-flex items-center gap-2">
+                                        {{ material_dot(v['material']) }}
+                                        <span>{{ v['nombre'] }}</span>
+                                    </span>
+                                </td>
+                                <td class="py-3 pr-4 text-[#4E5E53]">{{ v['material'] }}</td>
+                                <td class="py-3 pr-4 text-[#4E5E53] tabular-nums">{{ v['kg'] }} kg</td>
+                                <td class="py-3 pr-4 font-semibold text-[#3F6B4A] tabular-nums">{{ v['pts'] }} pts</td>
+                                <td class="py-3 text-right whitespace-nowrap space-x-1">
+                                    <button type="button"
+                                        data-id="{{ v['id'] }}"
+                                        data-icono="{{ v['icono'] }}"
+                                        data-nombre="{{ v['nombre'] }}"
+                                        data-cat="{{ v['material'] }}"
+                                        data-kg="{{ v['kg'] }}"
+                                        data-pts="{{ v['pts'] }}"
+                                        onclick="editarMaterialBtn(this)"
+                                        class="udx-btn udx-btn-ghost udx-btn-sm text-[#3F6B4A]">
+                                        {{ icon('pencil', 'w-3.5 h-3.5') }}
+                                        <span>Editar</span>
+                                    </button>
+                                    <form method="POST" action="/admin/materiales/eliminar/{{ v['id'] }}" class="inline" onsubmit="return confirm('¿Eliminar este material de la base de datos?')">
+                                        <button type="submit" class="udx-btn udx-btn-ghost udx-btn-sm text-[#8C3B3B]">
+                                            {{ icon('trash-2', 'w-3.5 h-3.5') }}
+                                            <span>Eliminar</span>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="modalMaterial" class="hidden fixed inset-0 bg-[#1E2B22]/40 flex items-center justify-center p-4 z-50">
+                <form method="POST" action="/admin/materiales/guardar" class="udx-card p-6 w-full max-w-md space-y-3.5">
+                    <h3 id="modalMatTitulo" class="font-semibold text-base text-[#1E2B22]">Agregar material</h3>
+                    <input type="hidden" name="id" id="mat_id">
+                    <input type="hidden" name="icono" id="mat_icono" value="">
+                    <div>
+                        <label for="mat_nombre" class="block text-xs font-medium text-[#4E5E53] mb-1">Nombre del ítem</label>
+                        <input type="text" name="nombre" id="mat_nombre" placeholder="Ej. Botella PET 1 L" required class="udx-input w-full">
+                    </div>
+                    <div>
+                        <label for="mat_cat" class="block text-xs font-medium text-[#4E5E53] mb-1">Categoría</label>
+                        <select name="material" id="mat_cat" class="udx-input w-full">
+                            <option value="Plástico">Plástico</option>
+                            <option value="Papel">Papel</option>
+                            <option value="Cartón">Cartón</option>
+                            <option value="Vidrio">Vidrio</option>
+                            <option value="Aluminio">Aluminio</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="mat_kg" class="block text-xs font-medium text-[#4E5E53] mb-1">Peso unitario (kg)</label>
+                            <input type="number" step="0.001" min="0.001" name="kg" id="mat_kg" value="0.025" required class="udx-input w-full tabular-nums">
+                        </div>
+                        <div>
+                            <label for="mat_pts" class="block text-xs font-medium text-[#4E5E53] mb-1">Puntos por pieza</label>
+                            <input type="number" min="1" name="pts" id="mat_pts" value="2" required class="udx-input w-full tabular-nums">
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="document.getElementById('modalMaterial').classList.add('hidden')" class="udx-btn udx-btn-ghost">Cancelar</button>
+                        <button type="submit" class="udx-btn udx-btn-primary font-semibold">Guardar</button>
+                    </div>
+                </form>
+            </div>
+
+            <script>
+                function abrirModalMaterial() {
+                    document.getElementById('modalMatTitulo').textContent = 'Agregar material';
+                    document.getElementById('mat_id').value = '';
+                    document.getElementById('mat_icono').value = '';
+                    document.getElementById('mat_nombre').value = '';
+                    document.getElementById('mat_cat').value = 'Plástico';
+                    document.getElementById('mat_kg').value = '0.025';
+                    document.getElementById('mat_pts').value = '2';
+                    document.getElementById('modalMaterial').classList.remove('hidden');
+                }
+                function editarMaterialBtn(el) {
+                    document.getElementById('modalMatTitulo').textContent = 'Editar material';
+                    document.getElementById('mat_id').value = el.dataset.id;
+                    document.getElementById('mat_icono').value = el.dataset.icono || '';
+                    document.getElementById('mat_nombre').value = el.dataset.nombre;
+                    document.getElementById('mat_cat').value = el.dataset.cat;
+                    document.getElementById('mat_kg').value = el.dataset.kg;
+                    document.getElementById('mat_pts').value = el.dataset.pts;
+                    document.getElementById('modalMaterial').classList.remove('hidden');
+                }
+            </script>
+
+        {% elif subtab == 'puntos_qr' %}
+            <div class="udx-card p-6 space-y-4 text-sm">
+                <div class="flex flex-wrap justify-between items-center gap-3">
+                    <div>
+                        <h3 class="font-semibold text-[#1E2B22] text-base">Puntos de reciclaje y contenedores QR</h3>
+                        <p class="text-xs text-[#4E5E53] mt-0.5">Gestiona los contenedores y ubicaciones disponibles para los estudiantes.</p>
+                    </div>
+                    <button type="button" onclick="abrirModalPunto()" class="udx-btn udx-btn-primary text-xs font-semibold">
+                        {{ icon('plus', 'w-4 h-4') }}
+                        <span>Agregar punto</span>
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead>
+                            <tr class="border-b border-[#DFE7DE] text-[#4E5E53] text-xs font-medium">
+                                <th class="pb-3 pr-4 font-medium">Código QR</th>
+                                <th class="pb-3 pr-4 font-medium">Ubicación / Contenedor</th>
+                                <th class="pb-3 pr-4 font-medium">Nivel llenado</th>
+                                <th class="pb-3 pr-4 font-medium">Estado</th>
+                                <th class="pb-3 text-right font-medium">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#DFE7DE]">
+                            {% for p in puntos_acopio %}
+                            <tr class="hover:bg-[#F6F5F0]/70 text-xs sm:text-sm">
+                                <td class="py-3 pr-4 font-medium text-[#1E2B22] tabular-nums">{{ p['codigo_qr'] }}</td>
+                                <td class="py-3 pr-4 font-medium text-[#1E2B22]">
+                                    <span class="inline-flex items-center gap-2">
+                                        <span class="text-[#3F6B4A]">{{ icon('map-pin', 'w-4 h-4') }}</span>
+                                        <span>{{ p['nombre'] }}</span>
+                                    </span>
+                                </td>
+                                <td class="py-3 pr-4 text-[#4E5E53] tabular-nums">{{ p['nivel_llenado'] }}%</td>
+                                <td class="py-3 pr-4">{{ status_chip(p['estado']) }}</td>
+                                <td class="py-3 text-right whitespace-nowrap space-x-1">
+                                    <button type="button"
+                                        data-id="{{ p['id'] }}"
+                                        data-qr="{{ p['codigo_qr'] }}"
+                                        data-nombre="{{ p['nombre'] }}"
+                                        data-llenado="{{ p['nivel_llenado'] }}"
+                                        data-estado="{{ p['estado'] }}"
+                                        onclick="editarPuntoBtn(this)"
+                                        class="udx-btn udx-btn-ghost udx-btn-sm text-[#3F6B4A]">
+                                        {{ icon('pencil', 'w-3.5 h-3.5') }}
+                                        <span>Editar</span>
+                                    </button>
+                                    <form method="POST" action="/admin/puntos/eliminar/{{ p['id'] }}" class="inline" onsubmit="return confirm('¿Eliminar este punto de reciclaje?')">
+                                        <button type="submit" class="udx-btn udx-btn-ghost udx-btn-sm text-[#8C3B3B]">
+                                            {{ icon('trash-2', 'w-3.5 h-3.5') }}
+                                            <span>Eliminar</span>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="modalPunto" class="hidden fixed inset-0 bg-[#1E2B22]/40 flex items-center justify-center p-4 z-50">
+                <form method="POST" action="/admin/puntos/guardar" class="udx-card p-6 w-full max-w-md space-y-3.5">
+                    <h3 id="modalPuntoTitulo" class="font-semibold text-base text-[#1E2B22]">Agregar punto de reciclaje</h3>
+                    <input type="hidden" name="id" id="pto_id">
+                    <div>
+                        <label for="pto_qr" class="block text-xs font-medium text-[#4E5E53] mb-1">Código QR</label>
+                        <input type="text" name="codigo_qr" id="pto_qr" placeholder="Ej. PA-04" required class="udx-input w-full uppercase tabular-nums">
+                    </div>
+                    <div>
+                        <label for="pto_nombre" class="block text-xs font-medium text-[#4E5E53] mb-1">Nombre del contenedor / ubicación</label>
+                        <input type="text" name="nombre" id="pto_nombre" placeholder="Ej. Contenedor Laboratorio Cómputo" required class="udx-input w-full">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="pto_llenado" class="block text-xs font-medium text-[#4E5E53] mb-1">Llenado (%)</label>
+                            <input type="number" min="0" max="100" name="nivel_llenado" id="pto_llenado" value="0" required class="udx-input w-full tabular-nums">
+                        </div>
+                        <div>
+                            <label for="pto_estado" class="block text-xs font-medium text-[#4E5E53] mb-1">Estado</label>
+                            <select name="estado" id="pto_estado" class="udx-input w-full">
+                                <option value="Activo">Activo</option>
+                                <option value="Inactivo">Inactivo</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="document.getElementById('modalPunto').classList.add('hidden')" class="udx-btn udx-btn-ghost">Cancelar</button>
+                        <button type="submit" class="udx-btn udx-btn-primary font-semibold">Guardar</button>
+                    </div>
+                </form>
+            </div>
+
+            <script>
+                function abrirModalPunto() {
+                    document.getElementById('modalPuntoTitulo').textContent = 'Agregar punto de reciclaje';
+                    document.getElementById('pto_id').value = '';
+                    document.getElementById('pto_qr').value = '';
+                    document.getElementById('pto_nombre').value = '';
+                    document.getElementById('pto_llenado').value = '0';
+                    document.getElementById('pto_estado').value = 'Activo';
+                    document.getElementById('modalPunto').classList.remove('hidden');
+                }
+                function editarPuntoBtn(el) {
+                    document.getElementById('modalPuntoTitulo').textContent = 'Editar punto de reciclaje';
+                    document.getElementById('pto_id').value = el.dataset.id;
+                    document.getElementById('pto_qr').value = el.dataset.qr;
+                    document.getElementById('pto_nombre').value = el.dataset.nombre;
+                    document.getElementById('pto_llenado').value = el.dataset.llenado;
+                    document.getElementById('pto_estado').value = el.dataset.estado;
+                    document.getElementById('modalPunto').classList.remove('hidden');
+                }
+            </script>
+
+        {% elif subtab == 'puntos' %}
+            <form method="POST" action="/admin/config/guardar" class="udx-card p-6 max-w-xl space-y-4 text-sm">
+                <input type="hidden" name="subtab" value="puntos">
+                <h3 class="font-semibold text-base text-[#1E2B22]">Reglas de puntos y canjes</h3>
+                <div>
+                    <label for="pts_kg" class="block text-xs font-medium text-[#4E5E53] mb-1">Puntos por kilogramo de material reciclado</label>
+                    <input id="pts_kg" type="number" name="puntos_por_kg" value="{{ cfg['puntos_por_kg'] }}" class="udx-input w-full tabular-nums">
+                </div>
+                <div>
+                    <label for="pts_min" class="block text-xs font-medium text-[#4E5E53] mb-1">Valor mínimo de puntos para canjear recompensa</label>
+                    <input id="pts_min" type="number" name="min_puntos_canje" value="{{ cfg['min_puntos_canje'] }}" class="udx-input w-full tabular-nums">
+                </div>
+                <div>
+                    <label for="pts_lim" class="block text-xs font-medium text-[#4E5E53] mb-1">Límite de piezas por sesión</label>
+                    <input id="pts_lim" type="number" name="limite_piezas" value="{{ cfg['limite_piezas'] }}" class="udx-input w-full tabular-nums">
+                </div>
+                <div>
+                    <label for="pts_co2" class="block text-xs font-medium text-[#4E5E53] mb-1">Factor CO₂ (kg ahorrados por kg reciclado)</label>
+                    <input id="pts_co2" type="number" step="0.01" name="factor_co2" value="{{ cfg['factor_co2'] }}" class="udx-input w-full tabular-nums">
+                </div>
+                <button type="submit" class="udx-btn udx-btn-primary font-semibold">Guardar reglas</button>
+            </form>
+
+        {% elif subtab == 'notificaciones' %}
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 text-sm">
+                <form method="POST" action="/admin/config/guardar" class="udx-card p-6 space-y-4">
+                    <input type="hidden" name="subtab" value="notificaciones">
+                    <h3 class="font-semibold text-base text-[#1E2B22]">Preferencias de notificaciones</h3>
+                    <label class="flex items-center justify-between gap-3 bg-[#F6F5F0] border border-[#DFE7DE] p-3.5 rounded-[10px] cursor-pointer">
+                        <span class="text-xs sm:text-sm text-[#1E2B22]">Notificar nuevas entregas a granel pendientes de validación</span>
+                        <input type="checkbox" name="notif_depositos" {% if cfg['notif_depositos'] %}checked{% endif %} class="w-4 h-4 accent-[#3F6B4A] shrink-0">
+                    </label>
+                    <label class="flex items-center justify-between gap-3 bg-[#F6F5F0] border border-[#DFE7DE] p-3.5 rounded-[10px] cursor-pointer">
+                        <span class="text-xs sm:text-sm text-[#1E2B22]">Alertar cuando un contenedor alcance 80% o más de llenado</span>
+                        <input type="checkbox" name="notif_alertas_contenedor" {% if cfg['notif_alertas_contenedor'] %}checked{% endif %} class="w-4 h-4 accent-[#3F6B4A] shrink-0">
+                    </label>
+                    <button type="submit" class="udx-btn udx-btn-primary font-semibold">Guardar notificaciones</button>
+                </form>
+
+                <form method="POST" action="/admin/notificaciones/agregar" class="udx-card p-6 space-y-3.5">
+                    <h3 class="font-semibold text-base text-[#1E2B22]">Agregar nueva notificación</h3>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="col-span-2">
+                            <label for="notif_titulo" class="block text-xs font-medium text-[#4E5E53] mb-1">Título</label>
+                            <input id="notif_titulo" type="text" name="titulo" placeholder="Ej. Campaña de acopio PET" required class="udx-input w-full">
+                        </div>
+                        <div>
+                            <label for="notif_tipo" class="block text-xs font-medium text-[#4E5E53] mb-1">Tipo</label>
+                            <select id="notif_tipo" name="tipo" class="udx-input w-full">
+                                <option value="Aviso">Aviso</option>
+                                <option value="Alerta">Alerta</option>
+                                <option value="Campaña">Campaña</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="notif_msg" class="block text-xs font-medium text-[#4E5E53] mb-1">Mensaje</label>
+                        <input id="notif_msg" type="text" name="mensaje" placeholder="Ej. Doble puntaje en botellas PET este viernes en Sistemas." required class="udx-input w-full">
+                    </div>
+                    <button type="submit" class="udx-btn udx-btn-primary font-semibold">
+                        {{ icon('plus', 'w-4 h-4') }}
+                        <span>Agregar notificación</span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="udx-card p-6 mt-6 text-sm">
+                <h3 class="font-semibold text-base text-[#1E2B22] mb-3">Notificaciones creadas</h3>
+                {% if notificaciones %}
+                <div class="divide-y divide-[#DFE7DE]">
+                    {% for n in notificaciones %}
+                    <div class="py-3.5 flex flex-wrap items-center justify-between gap-4">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                {{ status_chip(n['tipo']) }}
+                                <span class="font-medium text-[#1E2B22]">{{ n['titulo'] }}</span>
+                                <span class="text-xs {{ 'text-[#3F6B4A]' if n['activa'] else 'text-[#4E5E53]' }}">
+                                    ({{ 'Activa' if n['activa'] else 'Oculta' }})
+                                </span>
+                            </div>
+                            <p class="text-xs text-[#4E5E53] mt-1">{{ n['mensaje'] }}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <form method="POST" action="/admin/notificaciones/toggle/{{ n['id'] }}" class="inline">
+                                <button type="submit" class="udx-btn udx-btn-secondary udx-btn-sm">
+                                    {{ 'Ocultar' if n['activa'] else 'Activar' }}
+                                </button>
+                            </form>
+                            <form method="POST" action="/admin/notificaciones/eliminar/{{ n['id'] }}" class="inline" onsubmit="return confirm('¿Eliminar esta notificación?')">
+                                <button type="submit" class="udx-btn udx-btn-ghost udx-btn-sm text-[#8C3B3B]">
+                                    {{ icon('trash-2', 'w-3.5 h-3.5') }}
+                                    <span>Eliminar</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-xs text-[#4E5E53]">Aún no has agregado notificaciones personalizadas.</p>
+                {% endif %}
+            </div>
+
+        {% elif subtab == 'seguridad' %}
+            <form method="POST" action="/admin/config/guardar" class="udx-card p-6 max-w-xl space-y-4 text-sm">
+                <input type="hidden" name="subtab" value="seguridad">
+                <h3 class="font-semibold text-base text-[#1E2B22]">Seguridad y control de acceso</h3>
+                <label class="flex items-center justify-between gap-3 bg-[#F6F5F0] border border-[#DFE7DE] p-3.5 rounded-[10px] cursor-pointer">
+                    <span class="text-xs sm:text-sm text-[#1E2B22]">Confirmar entregas en báscula con revisión del administrador</span>
+                    <input type="checkbox" name="doble_validacion_admin" {% if cfg['doble_validacion_admin'] %}checked{% endif %} class="w-4 h-4 accent-[#3F6B4A] shrink-0">
+                </label>
+                <div>
+                    <label for="sec_min" class="block text-xs font-medium text-[#4E5E53] mb-1">Tiempo de sesión activa (minutos)</label>
+                    <input id="sec_min" type="number" name="sesion_minutos" value="{{ cfg['sesion_minutos'] }}" class="udx-input w-full tabular-nums">
+                </div>
+                <button type="submit" class="udx-btn udx-btn-primary font-semibold">Guardar seguridad</button>
+            </form>
+        {% endif %}
+    {% endif %}
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function toggleAdminSidebar(forceOpen) {
+        const sidebar = document.getElementById('admin-sidebar');
+        const backdrop = document.getElementById('admin-sidebar-backdrop');
+        if (!sidebar || !backdrop) return;
+        const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : sidebar.classList.contains('-translate-x-full');
+        sidebar.classList.toggle('-translate-x-full', !shouldOpen);
+        backdrop.classList.toggle('hidden', !shouldOpen);
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('[data-udx-fill]').forEach(function (el) {
+            const pct = Math.max(0, Math.min(100, parseFloat(el.dataset.udxFill) || 0));
+            el.style.width = pct + '%';
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                ['modalUsuario', 'modalRegistro', 'modalRecompensa', 'modalMaterial', 'modalPunto'].forEach(function (id) {
+                    const m = document.getElementById(id);
+                    if (m && !m.classList.contains('hidden')) m.classList.add('hidden');
+                });
+                toggleAdminSidebar(false);
+            }
+        });
+    });
+</script>
+{% endblock %}

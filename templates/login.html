@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% from "_icons.html" import brand_logo, icon %}
+
+{% block title %}{{ cfg['nombre_plataforma'] if cfg and cfg['nombre_plataforma'] else 'Uduxi' }} - Acceso{% endblock %}
+
+{% block body_class %}bg-[#F6F5F0] text-[#1E2B22] min-h-screen flex items-center justify-center p-4 sm:p-6{% endblock %}
+
+{% block content %}
+<main class="w-full max-w-[400px]">
+    <div class="udx-card p-7 sm:p-8 ">
+        <header class="mb-7">
+            <div class="flex items-center gap-2.5 mb-2">
+                {% if cfg and cfg['logo_url'] %}
+                <img src="{{ cfg['logo_url'] }}" alt="Logo" class="w-8 h-8 object-contain rounded-[8px]">
+                {% else %}
+                {{ brand_logo('w-8 h-8', '#3F6B4A') }}
+                {% endif %}
+                <h1 class="text-2xl font-semibold tracking-[-0.02em] text-[#1E2B22]">
+                    {{ cfg['nombre_plataforma'] if cfg and cfg['nombre_plataforma'] else 'Uduxi' }}
+                </h1>
+            </div>
+            <p class="text-sm text-[#4E5E53]">Sistema institucional de reciclaje</p>
+        </header>
+
+        {% if error %}
+        <div class="udx-alert udx-alert-error mb-5" role="alert">
+            <span>{{ error }}</span>
+        </div>
+        {% endif %}
+
+        {% if registro_msg %}
+        <div class="udx-alert udx-alert-success mb-5" role="status">
+            <span>{{ registro_msg }}</span>
+        </div>
+        {% endif %}
+
+        <!-- Formulario Iniciar Sesión -->
+        <div id="box-login">
+            <form method="POST" action="/" id="loginForm" class="space-y-4">
+                <div>
+                    <label for="correo" class="block text-xs font-medium text-[#4E5E53] mb-1.5">Correo
+                        electrónico</label>
+                    <div class="udx-input-wrap gap-2.5">
+                        <span class="text-[#4E5E53] shrink-0">{{ icon('mail', 'w-4 h-4') }}</span>
+                        <input type="email" name="correo" id="correo" placeholder="usuario@itm.mx" required
+                            autocomplete="email">
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="pass" class="block text-xs font-medium text-[#4E5E53]">Contraseña</label>
+                    </div>
+                    <div class="udx-input-wrap gap-2.5">
+                        <span class="text-[#4E5E53] shrink-0">{{ icon('lock', 'w-4 h-4') }}</span>
+                        <input type="password" name="password" id="pass" placeholder="Ingresa tu contraseña" required
+                            autocomplete="current-password">
+                        <button type="button" onclick="togglePass('pass', this)" aria-label="Mostrar contraseña"
+                            aria-pressed="false"
+                            class="text-[#4E5E53] hover:text-[#1E2B22] p-1.5 -mr-1.5 rounded-[8px] shrink-0">
+                            <span class="udx-eye-show">{{ icon('eye', 'w-4 h-4') }}</span>
+                            <span class="udx-eye-hide hidden">{{ icon('eye-off', 'w-4 h-4') }}</span>
+                        </button>
+                    </div>
+                </div>
+
+                <p id="ayuda-pass" class="hidden udx-alert udx-alert-info text-xs text-[#4E5E53]">
+                    Contacta al administrador del sistema o utiliza un acceso de demostración.
+                </p>
+
+                <button type="submit" class="udx-btn udx-btn-primary w-full font-semibold">
+                    Iniciar sesión
+                </button>
+                <div class="flex items-center justify-center mb-1.5">
+                    <button type="button" onclick="toggleAyuda()"
+                        class="text-xs text-[#3F6B4A] hover:underline font-medium">
+                        ¿Olvidaste tu contraseña?
+                    </button>
+                </div>
+            </form>
+
+            <p class="text-xs text-[#4E5E53] mt-6 text-center">
+                ¿No tienes cuenta?
+                <button type="button" onclick="alternarVista('registro')"
+                    class="text-[#3F6B4A] font-medium hover:underline ml-0.5">
+                    Regístrate
+                </button>
+            </p>
+        </div>
+
+        <!-- Formulario Crear Cuenta -->
+        <div id="box-registro" class="hidden">
+            {% if not cfg or cfg['permitir_registro'] %}
+            <form method="POST" action="/registro" class="space-y-3.5">
+                <div>
+                    <label for="reg_nombre" class="block text-xs font-medium text-[#4E5E53] mb-1.5">Nombre
+                        completo</label>
+                    <input type="text" name="nombre" id="reg_nombre" placeholder="Ana López" required
+                        class="udx-input w-full">
+                </div>
+                <div>
+                    <label for="reg_correo" class="block text-xs font-medium text-[#4E5E53] mb-1.5">Correo
+                        electrónico</label>
+                    <input type="email" name="correo" id="reg_correo" placeholder="alumno@itm.mx" required
+                        class="udx-input w-full">
+                </div>
+                <div>
+                    <label for="reg_carrera" class="block text-xs font-medium text-[#4E5E53] mb-1.5">Carrera</label>
+                    <input type="text" name="carrera" id="reg_carrera" value="Ingeniería en Sistemas" required
+                        class="udx-input w-full">
+                </div>
+                <div>
+                    <label for="reg_pass" class="block text-xs font-medium text-[#4E5E53] mb-1.5">Contraseña</label>
+                    <div class="udx-input-wrap gap-2.5">
+                        <input type="password" name="password" id="reg_pass" placeholder="Mínimo 4 caracteres"
+                            minlength="4" required autocomplete="new-password">
+                        <button type="button" onclick="togglePass('reg_pass', this)" aria-label="Mostrar contraseña"
+                            aria-pressed="false"
+                            class="text-[#4E5E53] hover:text-[#1E2B22] p-1.5 -mr-1.5 rounded-[8px] shrink-0">
+                            <span class="udx-eye-show">{{ icon('eye', 'w-4 h-4') }}</span>
+                            <span class="udx-eye-hide hidden">{{ icon('eye-off', 'w-4 h-4') }}</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="udx-btn udx-btn-primary w-full font-semibold mt-2">
+                    Crear cuenta
+                </button>
+            </form>
+            {% else %}
+            <div class="udx-alert udx-alert-info text-xs text-[#4E5E53]">
+                El registro de nuevos usuarios está desactivado por el administrador.
+            </div>
+            {% endif %}
+
+            <p class="text-xs text-[#4E5E53] mt-6 text-center">
+                ¿Ya tienes cuenta?
+                <button type="button" onclick="alternarVista('login')"
+                    class="text-[#3F6B4A] font-medium hover:underline ml-0.5">
+                    Inicia sesión
+                </button>
+            </p>
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function togglePass(id, btn) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const showing = el.type === 'text';
+        el.type = showing ? 'password' : 'text';
+        if (btn) {
+            btn.setAttribute('aria-pressed', showing ? 'false' : 'true');
+            const showIcon = btn.querySelector('.udx-eye-show');
+            const hideIcon = btn.querySelector('.udx-eye-hide');
+            if (showIcon && hideIcon) {
+                showIcon.classList.toggle('hidden', !showing);
+                hideIcon.classList.toggle('hidden', showing);
+            }
+        }
+    }
+
+    function toggleAyuda() {
+        const el = document.getElementById('ayuda-pass');
+        if (el) el.classList.toggle('hidden');
+    }
+
+    function alternarVista(vista) {
+        const esRegistro = vista === 'registro';
+        document.getElementById('box-login').classList.toggle('hidden', esRegistro);
+        document.getElementById('box-registro').classList.toggle('hidden', !esRegistro);
+    }
+</script>
+{% endblock %}

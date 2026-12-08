@@ -1,0 +1,286 @@
+:root {
+    --udx-bg: #F6F5F0;
+    --udx-surface: #FFFFFF;
+    --udx-surface-alt: #DFE7DE;
+    --udx-sage: #98B59C;
+    --udx-primary: #3F6B4A;
+    --udx-ink: #1E2B22;
+    --udx-muted: #4E5E53;
+    --udx-danger: #8C3B3B;
+    --udx-danger-bg: #F4EBEB;
+    --udx-radius-card: 12px;
+    --udx-radius-control: 10px;
+    --udx-transition: 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+html,
+body {
+    font-family: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--udx-bg);
+    color: var(--udx-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Fix browser autofill background override on inputs */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+select:-webkit-autofill,
+textarea:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+    box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+    -webkit-text-fill-color: #1E2B22 !important;
+    caret-color: #1E2B22;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Global transitions */
+a,
+button,
+input,
+select,
+textarea {
+    transition:
+        background-color var(--udx-transition),
+        border-color var(--udx-transition),
+        color var(--udx-transition),
+        opacity var(--udx-transition),
+        box-shadow var(--udx-transition);
+}
+
+/* Accessible keyboard focus */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--udx-primary);
+    outline-offset: 2px;
+}
+
+/* Reusable card surface */
+.udx-card {
+    background-color: var(--udx-surface);
+    border: 1px solid var(--udx-surface-alt);
+    border-radius: var(--udx-radius-card);
+    box-shadow: 0 1px 2px rgba(30, 43, 34, 0.03);
+}
+
+/* Reusable inputs & selects */
+.udx-input {
+    background-color: var(--udx-surface);
+    border: 1px solid var(--udx-surface-alt);
+    border-radius: var(--udx-radius-control);
+    color: var(--udx-ink);
+    min-height: 44px;
+    padding: 0.5625rem 0.875rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+
+.udx-input::placeholder {
+    color: var(--udx-muted);
+    opacity: 0.8;
+}
+
+.udx-input:hover:not(:disabled) {
+    border-color: var(--udx-sage);
+}
+
+.udx-input:focus {
+    outline: none;
+    border-color: var(--udx-primary);
+    box-shadow: 0 0 0 3px rgba(63, 107, 74, 0.14);
+}
+
+.udx-input-wrap {
+    display: flex;
+    align-items: center;
+    background-color: var(--udx-surface);
+    border: 1px solid var(--udx-surface-alt);
+    border-radius: var(--udx-radius-control);
+    min-height: 44px;
+    padding: 0 0.75rem;
+}
+
+.udx-input-wrap:hover {
+    border-color: var(--udx-sage);
+}
+
+.udx-input-wrap:focus-within {
+    border-color: var(--udx-primary);
+    box-shadow: 0 0 0 3px rgba(63, 107, 74, 0.14);
+}
+
+.udx-input-wrap input {
+    background: transparent;
+    border: 0;
+    color: var(--udx-ink);
+    font-size: 0.875rem;
+    width: 100%;
+    padding: 0.5625rem 0;
+}
+
+.udx-input-wrap input:focus {
+    outline: none;
+}
+
+.udx-input-wrap input::placeholder {
+    color: var(--udx-muted);
+    opacity: 0.8;
+}
+
+/* Reusable buttons */
+.udx-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--udx-radius-control);
+    font-size: 0.875rem;
+    font-weight: 500;
+    min-height: 44px;
+    padding: 0.5625rem 1rem;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.udx-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.udx-btn-primary {
+    background-color: var(--udx-primary);
+    color: var(--udx-bg);
+    border: 1px solid var(--udx-primary);
+}
+
+.udx-btn-primary:hover:not(:disabled) {
+    background-color: var(--udx-ink);
+    border-color: var(--udx-ink);
+}
+
+.udx-btn-secondary {
+    background-color: var(--udx-surface);
+    color: var(--udx-ink);
+    border: 1px solid var(--udx-surface-alt);
+}
+
+.udx-btn-secondary:hover:not(:disabled) {
+    background-color: var(--udx-surface-alt);
+}
+
+.udx-btn-ghost {
+    background-color: transparent;
+    color: var(--udx-muted);
+    border: 1px solid transparent;
+}
+
+.udx-btn-ghost:hover:not(:disabled) {
+    background-color: var(--udx-surface-alt);
+    color: var(--udx-ink);
+}
+
+.udx-btn-sm {
+    min-height: 36px;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.75rem;
+}
+
+/* Status chips */
+.udx-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.1875rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+.udx-chip-validado {
+    background-color: rgba(63, 107, 74, 0.12);
+    color: var(--udx-primary);
+}
+
+.udx-chip-pendiente {
+    background-color: #EAE9E1;
+    color: var(--udx-muted);
+}
+
+.udx-chip-canjeado {
+    background-color: var(--udx-sage);
+    color: var(--udx-ink);
+}
+
+.udx-chip-rechazado {
+    background-color: var(--udx-danger-bg);
+    color: var(--udx-danger);
+}
+
+/* Flash & inline alerts */
+.udx-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    padding: 0.75rem 0.875rem;
+    border-radius: var(--udx-radius-control);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+}
+
+.udx-alert-success {
+    background-color: #EDF2EC;
+    border: 1px solid var(--udx-sage);
+    color: var(--udx-ink);
+}
+
+.udx-alert-error {
+    background-color: var(--udx-danger-bg);
+    border: 1px solid #DEC8C8;
+    color: var(--udx-danger);
+}
+
+.udx-alert-info {
+    background-color: var(--udx-surface);
+    border: 1px solid var(--udx-surface-alt);
+    color: var(--udx-ink);
+}
+
+/* Muted material dots */
+.udx-mat-dot {
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    flex-shrink: 0;
+}
+
+.udx-mat-plastico { background-color: #4F7B8A; }
+.udx-mat-papel    { background-color: #A68B5B; }
+.udx-mat-carton   { background-color: #8A6D4B; }
+.udx-mat-vidrio   { background-color: #3F6B4A; }
+.udx-mat-aluminio { background-color: #6E7873; }
+.udx-mat-canje    { background-color: #98B59C; }
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Uduxi{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['DM Sans', 'system-ui', '-apple-system', 'sans-serif']
+                    },
+                    colors: {
+                        udx: {
+                            bg: '#F6F5F0',
+                            surface: '#DFE7DE',
+                            sage: '#98B59C',
+                            primary: '#3F6B4A',
+                            ink: '#1E2B22',
+                            muted: '#4E5E53'
+                        }
+                    },
+                    borderRadius: {
+                        card: '12px',
+                        control: '10px'
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/uduxi.css') }}">
+    {% block head_extra %}{% endblock %}
+</head>
+<body class="{% block body_class %}bg-[#F6F5F0] text-[#1E2B22] font-sans antialiased{% endblock %}">
+    {% block content %}{% endblock %}
+
+    <script>
+        (function () {
+            const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+            window.udxFormatDateShort = function (raw, includeTime) {
+                if (!raw) return '';
+                const str = String(raw).trim();
+                const match = str.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
+                if (!match) return str;
+                const day = parseInt(match[3], 10);
+                const monthIdx = parseInt(match[2], 10) - 1;
+                const monthName = MESES[monthIdx] || match[2];
+                if (includeTime && match[4] && match[5]) {
+                    return `${day} ${monthName}, ${match[4]}:${match[5]}`;
+                }
+                return `${day} ${monthName}`;
+            };
+
+            document.addEventListener('DOMContentLoaded', function () {
+                document.querySelectorAll('[data-udx-date]').forEach(function (el) {
+                    const includeTime = el.dataset.udxTime === 'true';
+                    el.textContent = window.udxFormatDateShort(el.dataset.udxDate, includeTime);
+                });
+            });
+        })();
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
